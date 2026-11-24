@@ -29,23 +29,21 @@ export default function ReviewsSection() {
     load();
   }, []);
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!authorName.trim() || !comment.trim()) return;
 
     try {
-      const stored = localStorage.getItem('fitbowl_reviews_v1');
-      const allReviews: Review[] = stored ? JSON.parse(stored) : [];
-      const newReview: Review = {
-        id: `rev-${Date.now()}`,
-        author_name: authorName.trim(),
-        location: location.trim() || 'Uttara, Dhaka',
-        rating,
-        comment: comment.trim(),
-        is_approved: false,
-        created_at: new Date().toISOString(),
-      };
-      localStorage.setItem('fitbowl_reviews_v1', JSON.stringify([newReview, ...allReviews]));
+      await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author_name: authorName.trim(),
+          location: location.trim() || 'Uttara, Dhaka',
+          rating,
+          comment: comment.trim(),
+        }),
+      });
       setSubmitted(true);
       setShowReviewForm(false);
       setAuthorName('');

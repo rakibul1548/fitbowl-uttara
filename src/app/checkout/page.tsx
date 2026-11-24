@@ -11,7 +11,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import { useCart } from '@/context/CartContext';
-import { INITIAL_DELIVERY_AREAS } from '@/lib/supabase/service';
+import { INITIAL_DELIVERY_AREAS, saveOrderToLocalCache } from '@/lib/supabase/service';
 import { 
   ShieldCheck, 
   Truck, 
@@ -105,8 +105,9 @@ export default function CheckoutPage() {
         throw new Error(result.error || 'Failed to place order. Please try again.');
       }
 
-      // Save order receipt in sessionStorage for the confirmation view
+      // Save order receipt in sessionStorage and local cache
       sessionStorage.setItem('fitbowl_last_order', JSON.stringify(result.order));
+      saveOrderToLocalCache(result.order);
 
       clearCart();
       router.push(`/order-success?orderId=${result.order.order_number}`);

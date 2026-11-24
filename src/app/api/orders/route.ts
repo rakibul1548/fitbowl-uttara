@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createOrder, getProducts, INITIAL_DELIVERY_AREAS } from '@/lib/supabase/service';
-import { OrderItem } from '@/types/database';
+import {
+  serverGetOrders,
+  serverCreateOrder,
+  serverUpdateOrderStatus,
+  serverGetProducts,
+} from '@/lib/server/store';
+import { INITIAL_DELIVERY_AREAS } from '@/lib/constants/seed';
+import { OrderItem, OrderStatus } from '@/types/database';
+
+export const dynamic = 'force-dynamic';
 
 const orderSchema = z.object({
   customerName: z.string().min(2, 'Name must be at least 2 characters'),
@@ -19,25 +27,39 @@ const orderSchema = z.object({
       z.object({
         productId: z.string(),
         quantity: z.number().int().positive(),
-        selectedAddOns: z.array(
-          z.object({
-            id: z.string(),
-            name: z.string(),
-            price: z.number(),
-          })
-        ).optional(),
+        selectedAddOns: z
+          .array(
+            z.object({
+              id: z.string(),
+              name: z.string(),
+              price: z.number(),
+            })
+          )
+          .optional(),
       })
     )
     .min(1, 'Cart cannot be empty'),
 });
+
+export async function GET() {
+  try {
+    const orders = await serverGetOrders();
+    return NextResponse.json(
+      { success: true, orders },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    );
+  } catch (err: any) {
+    console.error('GET /api/orders error:', err);
+    return NextResponse.json({ error: 'Failed to load orders' }, { status: 500 });
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const validated = orderSchema.parse(body);
 
-    // Fetch verified products for server-side price validation
-    const dbProducts = await getProducts();
+    const dbProducts = await serverGetProducts();
     const deliveryArea =
       INITIAL_DELIVERY_AREAS.find((a) => a.id === validated.deliveryAreaId) ||
       INITIAL_DELIVERY_AREAS[1];
@@ -94,8 +116,7 @@ export async function POST(req: NextRequest) {
     const deliveryFee = deliveryArea.delivery_fee;
     const totalAmount = subtotal + deliveryFee;
 
-    // Create order through service layer
-    const created = await createOrder({
+    const created = await serverCreateOrder({
       customer_name: validated.customerName,
       customer_phone: validated.customerPhone,
       delivery_address: validated.deliveryAddress,
@@ -127,6 +148,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: err.message || 'Internal server error processing order' },
       { status: 500 }
+    );
+  }
+}
+
+const statusSchema = z.object({
+  orderId: z.string().min(1),
+  status: z.enum([
+    'Pending',
+    'Confirmed',
+    'Preparing',
+    'Out for Delivery',
+    'Delivered',
+    'Cancelled',
+  ]),
+});
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { orderId, status } = statusSchema.parse(body);
+    const updated = await serverUpdateOrderStatus(orderId, status as OrderStatus);
+    return NextResponse.json({ success: true, order: updated });
+  } catch (err: any) {
+    console.error('PATCH /api/orders error:', err);
+    return NextResponse.json(
+      { error: err.message || 'Failed to update order status' },
+      { status: 400 }
     );
   }
 }
