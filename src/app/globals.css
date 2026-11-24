@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fitbowl-primary: #1B5E34;
+  --color-fitbowl-primary-hover: #154A29;
+  --color-fitbowl-lime: #A3CF45;
+  --color-fitbowl-lime-hover: #92bc39;
+  --color-fitbowl-dark: #232B24;
+  --color-fitbowl-cream: #FBF8F1;
+  --color-fitbowl-cream-card: #F6F3EB;
+  --color-fitbowl-white: #FFFFFF;
+  --color-fitbowl-soft: #F1F5EF;
+  --color-fitbowl-darkgreen: #195432;
+  --color-fitbowl-deepgreen: #123D24;
+  --color-fitbowl-muted: #656C64;
+  --color-fitbowl-border: #E8E3D9;
+  --color-fitbowl-amber: #EAA639;
+
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-heading: "Manrope", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  --background: #FBF8F1;
+  --foreground: #232B24;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FBF8F1;
+}
+::-webkit-scrollbar-thumb {
+  background: #A3CF45;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1B5E34;
+}
+
+img {
+  user-select: none;
+}
