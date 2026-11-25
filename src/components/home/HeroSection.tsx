@@ -3,47 +3,36 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Leaf, HeartPulse, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, Leaf, Heart, ShieldCheck } from 'lucide-react';
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-[#FBF8F1] pt-6 pb-14 lg:pt-10 lg:pb-20">
-      {/* Right-Side Organic Deep Green Wave Curve (Matching Reference SVG Silhouette) */}
-      <div className="hidden lg:block absolute top-0 right-0 w-[46%] h-[98%] pointer-events-none z-0">
-        <svg
-          viewBox="0 0 600 720"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full object-cover"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M600 0H340C290 85 180 140 165 265C148 400 220 510 350 580C450 634 540 675 600 720V0Z"
-            fill="url(#heroGreenGrad)"
-          />
-          <defs>
-            <linearGradient id="heroGreenGrad" x1="160" y1="60" x2="600" y2="680" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#216E40" />
-              <stop offset="1" stopColor="#17522F" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
-      {/* Mobile Organic Green Curve */}
-      <div className="lg:hidden absolute bottom-0 left-0 right-0 h-56 bg-[#1B5E34] rounded-t-[60%] pointer-events-none z-0 opacity-95" />
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#FAF6EC] via-[#F7F5E8] to-[#DCECA9]/60 pt-8 pb-14 lg:pt-12 lg:pb-16">
+      {/* Subtle Ambient Lime Wash on Right */}
+      <div className="hidden lg:block absolute -top-24 -right-24 w-[520px] h-[520px] rounded-full bg-[#B9DF6C]/35 blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-          {/* Left Column (Headline, Copy, Buttons, 3 Compact Benefit Cards) */}
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-5 pt-2 lg:pt-4">
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-bold text-[#232B24] leading-[1.12] tracking-tight">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+          
+          {/* Left Column */}
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
+            {/* Soft Green Pill Eyebrow */}
+            <div className="inline-flex items-center space-x-1.5 bg-[#E5F0DC] text-[#226B3A] px-3.5 py-1 rounded-full w-fit">
+              <Leaf className="w-3.5 h-3.5 fill-[#4B9B36] text-[#226B3A]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider">
+                FRESH &amp; HEALTHY
+              </span>
+            </div>
+
+            {/* Bold Serif Headline */}
+            <h1 className="font-serif text-5xl sm:text-6xl lg:text-[62px] font-extrabold text-[#173E26] leading-[1.06] tracking-tight">
               EAT CLEAN.
               <br />
-              <span className="text-[#1B5E34]">FEEL GOOD.</span>
+              FEEL GOOD.
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-[#5C645B] max-w-md leading-relaxed">
+            {/* Subtitle */}
+            <p className="text-sm sm:text-[15.5px] text-[#4E5A4F] max-w-md leading-relaxed">
               Fresh, nutritious and delicious food made for your everyday wellness.
               Discover a healthier way to enjoy your favorite meals.
             </p>
@@ -52,58 +41,53 @@ export default function HeroSection() {
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Link
                 href="/menu"
-                className="inline-flex items-center justify-center px-7 py-2.5 rounded-full bg-[#1B5E34] hover:bg-[#154A29] text-white font-medium text-[13px] transition-all shadow-sm active:scale-95"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#226B3A] hover:bg-[#19542D] text-white font-semibold text-xs sm:text-[13px] transition-all shadow-sm active:scale-95 group"
               >
-                Explore Our Menu
+                <span>Explore Our Menu</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="/#menu"
-                className="inline-flex items-center justify-center px-7 py-2.5 rounded-full bg-white/75 hover:bg-white text-[#232B24] border border-[#C6CDC4] font-medium text-[13px] transition-all active:scale-95"
+                className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-white/70 hover:bg-white text-[#173E26] border border-[#226B3A]/40 font-semibold text-xs sm:text-[13px] transition-all active:scale-95"
               >
                 Order Now
               </Link>
             </div>
 
-            {/* 3 Compact Benefit Cards Matching Reference Layout */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5 pt-4 max-w-[445px]">
-              <div className="bg-[#F4F1E8]/95 border border-[#E8E3D9] rounded-xl py-3.5 px-2.5 text-center shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
-                <Leaf className="w-5 h-5 text-[#1B5E34] mx-auto mb-1.5" strokeWidth={1.8} />
-                <h4 className="font-bold text-[11px] text-[#1B5E34] leading-tight">
-                  Fresh Ingredients
-                </h4>
-                <p className="text-[9.5px] text-[#666E65] leading-snug mt-1">
-                  Only fresh &amp; healthy ingredients
-                </p>
+            {/* 3 Clean Minimal Benefit Columns Separated by Vertical Lines (Matching Mockup) */}
+            <div className="grid grid-cols-3 divide-x divide-[#D6D2C4] pt-4 max-w-[420px]">
+              <div className="flex flex-col items-center text-center pr-3">
+                <Leaf className="w-5 h-5 text-[#226B3A] mb-1.5" strokeWidth={2} />
+                <span className="text-[11px] font-bold text-[#173E26] leading-tight">
+                  Fresh<br />Ingredients
+                </span>
               </div>
 
-              <div className="bg-[#F4F1E8]/95 border border-[#E8E3D9] rounded-xl py-3.5 px-2.5 text-center shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
-                <HeartPulse className="w-5 h-5 text-[#1B5E34] mx-auto mb-1.5" strokeWidth={1.8} />
-                <h4 className="font-bold text-[11px] text-[#1B5E34] leading-tight">
-                  Balanced Nutrition
-                </h4>
-                <p className="text-[9.5px] text-[#666E65] leading-snug mt-1">
-                  Nutritious meals for daily wellness
-                </p>
+              <div className="flex flex-col items-center text-center px-3">
+                <Heart className="w-5 h-5 text-[#226B3A] fill-[#226B3A] mb-1.5" strokeWidth={2} />
+                <span className="text-[11px] font-bold text-[#173E26] leading-tight">
+                  Balanced<br />Nutrition
+                </span>
               </div>
 
-              <div className="bg-[#F4F1E8]/95 border border-[#E8E3D9] rounded-xl py-3.5 px-2.5 text-center shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
-                <UtensilsCrossed className="w-5 h-5 text-[#1B5E34] mx-auto mb-1.5" strokeWidth={1.8} />
-                <h4 className="font-bold text-[11px] text-[#1B5E34] leading-tight">
-                  Made with Care
-                </h4>
-                <p className="text-[9.5px] text-[#666E65] leading-snug mt-1">
-                  Hygienic cooking &amp; safe packaging
-                </p>
+              <div className="flex flex-col items-center text-center pl-3">
+                <ShieldCheck className="w-5 h-5 text-[#226B3A] mb-1.5" strokeWidth={2} />
+                <span className="text-[11px] font-bold text-[#173E26] leading-tight">
+                  Made with<br />Care
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Clean Dominant Chia Seed Fruit Bowl Straddling Curve */}
-          <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end py-4">
-            <div className="relative w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] lg:w-[440px] lg:h-[440px]">
-              {/* Subtle Floating Leaf Accent Top-Left */}
+          {/* Right Column: Dominant Chia Seed Fruit Bowl + Lime Backdrop + Handwritten Accent */}
+          <div className="lg:col-span-6 relative flex items-center justify-center py-4">
+            <div className="relative w-[320px] h-[320px] sm:w-[420px] sm:h-[420px] lg:w-[460px] lg:h-[460px]">
+              {/* Soft Lime Green Mat Shadow Under Bowl */}
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-[82%] h-[36%] rounded-full bg-[#92C83E]/45 blur-md pointer-events-none" />
+
+              {/* Floating Decorative Leaves */}
               <svg
-                className="hidden sm:block absolute -top-3 -left-8 w-12 h-12 text-[#5B8E3E] rotate-[-25deg] drop-shadow-sm z-20 pointer-events-none"
+                className="hidden sm:block absolute top-6 -left-6 w-12 h-12 text-[#4B9B36] -rotate-12 drop-shadow-sm z-20 pointer-events-none"
                 viewBox="0 0 64 64"
                 fill="currentColor"
               >
@@ -111,28 +95,39 @@ export default function HeroSection() {
                 <path d="M12 52C24 40 36 28 48 16" stroke="#A3CF45" strokeWidth="2.5" strokeLinecap="round" />
               </svg>
 
-              {/* Main Circular Food Bowl */}
-              <div className="relative w-full h-full rounded-full overflow-hidden shadow-[0_25px_55px_-12px_rgba(0,0,0,0.35)] ring-8 ring-[#1A201B]">
-                <Image
-                  src="/images/food/chia-seed-bowl.jpg"
-                  alt="FITBOWL Chia Seed Fruit Bowl"
-                  fill
-                  className="object-cover scale-105"
-                  priority
-                />
-              </div>
-
-              {/* Subtle Floating Leaf Accent Bottom-Right */}
               <svg
-                className="hidden sm:block absolute -bottom-3 right-6 w-11 h-11 text-[#4E8433] rotate-[135deg] drop-shadow-sm z-20 pointer-events-none"
+                className="hidden sm:block absolute bottom-12 -left-8 w-14 h-14 text-[#3F8A2F] rotate-45 drop-shadow-sm z-20 pointer-events-none"
                 viewBox="0 0 64 64"
                 fill="currentColor"
               >
                 <path d="M54 10C30 10 12 28 12 52C36 52 54 34 54 10Z" />
                 <path d="M12 52C24 40 36 28 48 16" stroke="#A3CF45" strokeWidth="2" strokeLinecap="round" />
               </svg>
+
+              {/* Main Ceramic Bowl Photo */}
+              <div className="relative w-full h-full rounded-full overflow-hidden shadow-[0_28px_60px_-14px_rgba(23,62,38,0.32)] border-4 border-white/80">
+                <Image
+                  src="/images/food/chia-seed-bowl.jpg"
+                  alt="FITBOWL Chia Seed Fruit Bowl"
+                  fill
+                  className="object-cover"
+                  priority
+                />
+              </div>
+
+              {/* Handwritten Cursive Accent at Bottom-Right (Matching Mockup) */}
+              <div className="hidden sm:block absolute -bottom-2 -right-4 lg:-right-6 -rotate-6 text-center pointer-events-none select-none z-20">
+                <p className="font-serif italic font-semibold text-lg lg:text-xl text-[#173E26] leading-tight drop-shadow-xs">
+                  Healthy
+                  <br />
+                  Choices,
+                  <br />
+                  Happier You!
+                </p>
+              </div>
             </div>
           </div>
+
         </div>
       </div>
     </section>

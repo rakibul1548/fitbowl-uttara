@@ -5,24 +5,20 @@ import HeroSection from '@/components/home/HeroSection';
 import AboutSection from '@/components/home/AboutSection';
 import BenefitsSection from '@/components/home/BenefitsSection';
 import MenuSection from '@/components/home/MenuSection';
-import ReviewsSection from '@/components/home/ReviewsSection';
-import WhyChooseSection from '@/components/home/WhyChooseSection';
-import SocialGallerySection from '@/components/home/SocialGallerySection';
 import CtaBannerSection from '@/components/home/CtaBannerSection';
+import ReviewsAndSocialSection from '@/components/home/ReviewsAndSocialSection';
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF8F1]">
+    <div className="min-h-screen flex flex-col bg-[#FAF6EC]">
       <Header />
       <main className="flex-1">
         <HeroSection />
         <AboutSection />
         <BenefitsSection />
         <MenuSection />
-        <ReviewsSection />
-        <WhyChooseSection />
-        <SocialGallerySection />
         <CtaBannerSection />
+        <ReviewsAndSocialSection />
       </main>
       <Footer />
       <CartDrawer />

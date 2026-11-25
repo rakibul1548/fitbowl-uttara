@@ -39,7 +39,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-[#FBF8F1] text-[#232B24] font-sans antialiased selection:bg-[#A3CF45]/30 selection:text-[#1B5E34]">
+      <body className="min-h-screen flex flex-col bg-[#FAF6EC] text-[#173E26] font-sans antialiased selection:bg-[#A3CF45]/30 selection:text-[#173E26]">
         <CartProvider>{children}</CartProvider>
       </body>
     </html>
