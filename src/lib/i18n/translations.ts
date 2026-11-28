@@ -15,8 +15,8 @@ export const translations = {
     },
     hero: {
       badge: 'FRESH & HEALTHY',
-      titleLine1: 'EAT CLEAN.',
-      titleLine2: 'FEEL GOOD.',
+      titleLine1: 'Eat Healthy,',
+      titleLine2: 'Live Better.',
       subtitle:
         'Fresh, nutritious and delicious food made for your everyday wellness. Discover a healthier way to enjoy your favorite meals.',
       exploreMenu: 'Explore Our Menu',
@@ -71,6 +71,15 @@ export const translations = {
       submittedMsg: 'Thank you! Your review has been submitted for approval.',
       emptyMsg:
         'Freshly handcrafted daily in Uttara. Ordered from FITBOWL? Be the first to share your review!',
+      brandSlide1Title: '100% Freshly Handcrafted Daily',
+      brandSlide1Body:
+        'Every bowl is prepared to order in Uttara using soaked chia seeds, Medjool dates, crisp fruits, and whole nuts.',
+      brandSlide2Title: 'Zero Refined Sugar & Zero Fillers',
+      brandSlide2Body:
+        'Pure natural sweetness from dates and wildflower honey—crafted for clean energy, fitness, and daily wellness.',
+      brandSlide3Title: 'Fast Doorstep Delivery in Uttara',
+      brandSlide3Body:
+        'Enjoy Cash on Delivery across Uttara Sectors 1–18 & DOHS. Have you ordered? Share your honest experience!',
       writeReview: '+ Write a Review',
       leaveReview: '+ Leave a Review',
       yourName: 'Your Name',
@@ -297,8 +306,8 @@ export const translations = {
     },
     hero: {
       badge: 'তাজা ও স্বাস্থ্যকর',
-      titleLine1: 'পরিচ্ছন্ন খাবার.',
-      titleLine2: 'সুস্থ জীবন.',
+      titleLine1: 'সুস্থ খান,',
+      titleLine2: 'ভালো থাকুন।',
       subtitle:
         'আপনার প্রতিদিনের সুস্থতার জন্য তাজা, পুষ্টিকর এবং সুস্বাদু খাবার। পছন্দের খাবার উপভোগ করার একটি স্বাস্থ্যকর উপায় বেছে নিন।',
       exploreMenu: 'মেনু দেখুন',
@@ -353,6 +362,15 @@ export const translations = {
       submittedMsg: 'ধন্যবাদ! আপনার রিভিউটি যাচাইয়ের জন্য জমা দেওয়া হয়েছে।',
       emptyMsg:
         'উত্তরায় প্রতিদিন তাজা তৈরি হচ্ছে ফিটবাউলের প্রতিটি বাউল। অর্ডার করে থাকলে আপনার অভিজ্ঞতা শেয়ার করুন!',
+      brandSlide1Title: 'প্রতিদিন ১০০% তাজা ও হাতে তৈরি',
+      brandSlide1Body:
+        'উত্তরায় অর্ডার অনুযায়ী ভেজানো চিয়া সিড, খাঁটি খেজুর, তাজা ফল ও বাদাম দিয়ে তৈরি প্রতিটি বাউল।',
+      brandSlide2Title: 'চিনি ও প্রিজারভেটিভ সম্পূর্ণ মুক্ত',
+      brandSlide2Body:
+        'খেজুর ও প্রাকৃতিক মধুর খাঁটি মিষ্টি—প্রতিদিনের এনার্জি, ফিটনেস ও সুস্থ জীবনের জন্য আদর্শ।',
+      brandSlide3Title: 'উত্তরায় দ্রুত হোম ডেলিভারি',
+      brandSlide3Body:
+        'উত্তরা সেক্টর ১–১৮ ও ডিওএইচএস-এ ক্যাশ অন ডেলিভারি। অর্ডার করে থাকলে আপনার মতামত জানান!',
       writeReview: '+ রিভিউ লিখুন',
       leaveReview: '+ রিভিউ দিন',
       yourName: 'আপনার নাম',

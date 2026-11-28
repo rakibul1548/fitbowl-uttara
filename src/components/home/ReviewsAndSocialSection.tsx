@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Leaf, CheckCircle, Send, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Leaf, CheckCircle, Send, Star, Sparkles } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/SocialIcons';
 import { Review } from '@/types/database';
 import { getReviews, getStoreSettings } from '@/lib/supabase/service';
@@ -12,6 +12,7 @@ export default function ReviewsAndSocialSection() {
   const { t } = useLanguage();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [loading, setLoading] = useState(true);
   const [instagramUrl, setInstagramUrl] = useState('https://instagram.com/fitbowl.uttara');
 
@@ -42,6 +43,40 @@ export default function ReviewsAndSocialSection() {
     load();
   }, []);
 
+  const brandSlides = [
+    {
+      id: 'brand-1',
+      title: t.reviewsAndSocial.brandSlide1Title,
+      body: t.reviewsAndSocial.brandSlide1Body,
+    },
+    {
+      id: 'brand-2',
+      title: t.reviewsAndSocial.brandSlide2Title,
+      body: t.reviewsAndSocial.brandSlide2Body,
+    },
+    {
+      id: 'brand-3',
+      title: t.reviewsAndSocial.brandSlide3Title,
+      body: t.reviewsAndSocial.brandSlide3Body,
+    },
+  ];
+
+  const totalSlides = reviews.length > 0 ? reviews.length : brandSlides.length;
+
+  useEffect(() => {
+    if (activeIndex >= totalSlides) {
+      setActiveIndex(0);
+    }
+  }, [totalSlides, activeIndex]);
+
+  useEffect(() => {
+    if (loading || isPaused || showForm || totalSlides <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((i) => (i + 1) % totalSlides);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [loading, isPaused, showForm, totalSlides]);
+
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!authorName.trim() || !comment.trim()) return;
@@ -67,13 +102,13 @@ export default function ReviewsAndSocialSection() {
   };
 
   const prevSlide = () => {
-    if (reviews.length === 0) return;
-    setActiveIndex((i) => (i - 1 + reviews.length) % reviews.length);
+    if (totalSlides <= 1) return;
+    setActiveIndex((i) => (i - 1 + totalSlides) % totalSlides);
   };
 
   const nextSlide = () => {
-    if (reviews.length === 0) return;
-    setActiveIndex((i) => (i + 1) % reviews.length);
+    if (totalSlides <= 1) return;
+    setActiveIndex((i) => (i + 1) % totalSlides);
   };
 
   const instaImages = [
@@ -83,15 +118,17 @@ export default function ReviewsAndSocialSection() {
     { src: '/images/food/dates-muesli-bowl.jpg', alt: 'Dates Power Muesli Bowl' },
   ];
 
-  const currentReview = reviews[activeIndex];
-
   return (
     <section id="reviews" className="py-12 lg:py-16 bg-[#FAF6EC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
           {/* Left Half: WHAT OUR CUSTOMERS SAY Carousel */}
-          <div className="lg:col-span-6 space-y-4">
+          <div
+            className="lg:col-span-6 space-y-4"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
             <div className="flex items-center justify-center space-x-2 text-[#173E26]">
               <Leaf className="w-3.5 h-3.5 fill-[#4B9B36] text-[#226B3A]" />
               <h2 className="font-serif font-extrabold text-lg sm:text-xl tracking-tight uppercase">
@@ -109,51 +146,80 @@ export default function ReviewsAndSocialSection() {
 
             <div className="relative flex items-center gap-2">
               <button
+                type="button"
                 onClick={prevSlide}
-                disabled={reviews.length <= 1}
+                disabled={totalSlides <= 1}
                 aria-label="Previous Review"
-                className="w-8 h-8 rounded-full bg-white border border-[#E6E2D6] flex items-center justify-center text-[#4E5A4F] hover:text-[#226B3A] disabled:opacity-40 shrink-0 shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white border border-[#E6E2D6] flex items-center justify-center text-[#4E5A4F] hover:text-[#226B3A] hover:border-[#226B3A] disabled:opacity-40 shrink-0 shadow-2xs cursor-pointer transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
 
-              <div className="flex-1 bg-white/90 rounded-2xl p-5 border border-[#E6E2D6] shadow-2xs min-h-[120px] flex items-center justify-center">
+              <div className="flex-1 bg-white/95 rounded-2xl border border-[#E6E2D6] shadow-2xs min-h-[126px] overflow-hidden">
                 {loading ? (
-                  <div className="w-full h-16 bg-gray-100 rounded-xl animate-pulse" />
-                ) : currentReview ? (
-                  <div className="flex items-center gap-4 w-full">
-                    <div className="w-12 h-12 rounded-full bg-[#E5F0DC] border border-[#226B3A]/20 flex items-center justify-center text-[#226B3A] font-serif font-bold text-lg shrink-0">
-                      {currentReview.author_name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex-1 text-left">
-                      <p className="text-xs sm:text-[13px] text-[#173E26] italic leading-relaxed">
-                        &ldquo;{currentReview.comment}&rdquo;
-                      </p>
-                      <p className="text-[11px] font-bold text-[#4E5A4F] mt-1.5">
-                        — {currentReview.author_name} ({currentReview.location || 'Uttara'})
-                      </p>
-                    </div>
+                  <div className="p-5">
+                    <div className="w-full h-16 bg-gray-100 rounded-xl animate-pulse" />
                   </div>
                 ) : (
-                  <div className="text-center space-y-2 py-1">
-                    <p className="text-xs text-[#4E5A4F] leading-relaxed">
-                      {t.reviewsAndSocial.emptyMsg}
-                    </p>
-                    <button
-                      onClick={() => setShowForm(!showForm)}
-                      className="text-[11px] font-bold text-[#226B3A] hover:underline cursor-pointer"
-                    >
-                      {t.reviewsAndSocial.writeReview}
-                    </button>
+                  <div
+                    className="flex transition-transform duration-500 ease-out"
+                    style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+                  >
+                    {reviews.length > 0
+                      ? reviews.map((rev) => (
+                          <div
+                            key={rev.id}
+                            className="w-full shrink-0 p-5 flex items-center gap-4"
+                          >
+                            <div className="w-12 h-12 rounded-full bg-[#E5F0DC] border border-[#226B3A]/20 flex items-center justify-center text-[#226B3A] font-serif font-bold text-lg shrink-0">
+                              {rev.author_name.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="flex-1 text-left">
+                              <div className="flex items-center gap-0.5 mb-1">
+                                {Array.from({ length: rev.rating }).map((_, idx) => (
+                                  <Star
+                                    key={idx}
+                                    className="w-3 h-3 fill-[#EAA639] text-[#EAA639]"
+                                  />
+                                ))}
+                              </div>
+                              <p className="text-xs sm:text-[13px] text-[#173E26] italic leading-relaxed">
+                                &ldquo;{rev.comment}&rdquo;
+                              </p>
+                              <p className="text-[11px] font-bold text-[#4E5A4F] mt-1.5">
+                                — {rev.author_name} ({rev.location || 'Uttara'})
+                              </p>
+                            </div>
+                          </div>
+                        ))
+                      : brandSlides.map((slide) => (
+                          <div
+                            key={slide.id}
+                            className="w-full shrink-0 p-5 flex items-center gap-4"
+                          >
+                            <div className="w-11 h-11 rounded-full bg-[#E5F0DC] border border-[#226B3A]/20 flex items-center justify-center text-[#226B3A] shrink-0">
+                              <Sparkles className="w-5 h-5" />
+                            </div>
+                            <div className="flex-1 text-left">
+                              <h3 className="text-xs font-extrabold text-[#173E26]">
+                                {slide.title}
+                              </h3>
+                              <p className="text-[11.5px] text-[#4E5A4F] leading-relaxed mt-1">
+                                {slide.body}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
                   </div>
                 )}
               </div>
 
               <button
+                type="button"
                 onClick={nextSlide}
-                disabled={reviews.length <= 1}
+                disabled={totalSlides <= 1}
                 aria-label="Next Review"
-                className="w-8 h-8 rounded-full bg-white border border-[#E6E2D6] flex items-center justify-center text-[#4E5A4F] hover:text-[#226B3A] disabled:opacity-40 shrink-0 shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white border border-[#E6E2D6] flex items-center justify-center text-[#4E5A4F] hover:text-[#226B3A] hover:border-[#226B3A] disabled:opacity-40 shrink-0 shadow-2xs cursor-pointer transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -161,25 +227,25 @@ export default function ReviewsAndSocialSection() {
 
             <div className="flex items-center justify-center gap-3 pt-1">
               <div className="flex items-center gap-1.5">
-                {(reviews.length > 0 ? reviews : [0, 1, 2]).map((_, idx) => (
+                {Array.from({ length: totalSlides }).map((_, idx) => (
                   <button
                     key={idx}
-                    onClick={() => reviews.length > 0 && setActiveIndex(idx)}
-                    aria-label={`Review ${idx + 1}`}
-                    className={`w-2 h-2 rounded-full transition-colors ${
-                      idx === activeIndex ? 'bg-[#226B3A]' : 'bg-[#D6D2C4]'
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      idx === activeIndex ? 'w-5 bg-[#226B3A]' : 'w-2 bg-[#D6D2C4] hover:bg-[#99B59E]'
                     }`}
                   />
                 ))}
               </div>
-              {reviews.length > 0 && (
-                <button
-                  onClick={() => setShowForm(!showForm)}
-                  className="text-[11px] font-semibold text-[#226B3A] hover:underline ml-2 cursor-pointer"
-                >
-                  {t.reviewsAndSocial.leaveReview}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowForm(!showForm)}
+                className="text-[11px] font-semibold text-[#226B3A] hover:underline ml-2 cursor-pointer"
+              >
+                {reviews.length > 0 ? t.reviewsAndSocial.leaveReview : t.reviewsAndSocial.writeReview}
+              </button>
             </div>
 
             {showForm && (
