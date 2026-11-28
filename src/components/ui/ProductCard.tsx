@@ -6,6 +6,12 @@ import Image from 'next/image';
 import { ShoppingCart, Check } from 'lucide-react';
 import { Product, ProductAddOn, ProductVariant } from '@/types/database';
 import { useCart } from '@/context/CartContext';
+import { useLanguage } from '@/context/LanguageContext';
+import {
+  getLocalizedProduct,
+  getLocalizedVariantName,
+  getLocalizedAddOnName,
+} from '@/lib/i18n/translations';
 
 interface ProductCardProps {
   product: Product;
@@ -13,11 +19,14 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { lang, t } = useLanguage();
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product.variants?.[0] || null
   );
   const [selectedAddOns, setSelectedAddOns] = useState<ProductAddOn[]>([]);
   const [added, setAdded] = useState(false);
+
+  const localized = getLocalizedProduct(product, lang);
 
   const toggleAddOn = (addon: ProductAddOn) => {
     setSelectedAddOns((prev) => {
@@ -45,38 +54,33 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="bg-white rounded-2xl p-3.5 border border-[#E6E2D6] shadow-[0_3px_12px_rgba(23,62,38,0.04)] hover:shadow-[0_12px_28px_rgba(23,62,38,0.09)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between text-center group">
       <div>
-        {/* Top Rounded Rectangular Food Image */}
         <Link
           href={`/menu/${product.slug}`}
           className="relative block w-full aspect-4/3 rounded-xl overflow-hidden bg-[#FAF6EC] mb-3.5"
         >
           <Image
             src={product.image_url}
-            alt={product.name}
+            alt={localized.name}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         </Link>
 
-        {/* Centered Bold Title */}
         <Link href={`/menu/${product.slug}`}>
           <h3 className="font-heading font-bold text-[15px] text-[#173E26] hover:text-[#226B3A] transition-colors leading-snug">
-            {product.name}
+            {localized.name}
           </h3>
         </Link>
 
-        {/* Centered Concise Description */}
         <p className="text-[11px] text-[#5C665D] line-clamp-2 mt-1 leading-relaxed px-1">
-          {product.short_description}
+          {localized.short_description}
         </p>
 
-        {/* Live Price */}
         <div className="mt-2 font-heading font-extrabold text-sm text-[#226B3A]">
           ৳{displayPrice}
         </div>
 
-        {/* Size / Variant Selector (e.g. Mini ৳90 / Normal ৳120) */}
         {product.variants && product.variants.length > 0 && (
           <div className="mt-2 flex flex-wrap justify-center gap-1.5">
             {product.variants.map((variant) => {
@@ -92,14 +96,13 @@ export default function ProductCard({ product }: ProductCardProps) {
                       : 'bg-white text-[#173E26] border-[#C9D2C5] hover:border-[#226B3A]'
                   }`}
                 >
-                  {variant.name} (৳{variant.price})
+                  {getLocalizedVariantName(variant.name, lang)} (৳{variant.price})
                 </button>
               );
             })}
           </div>
         )}
 
-        {/* Optional Add-on Chip (e.g. + Chicken +৳30, + Peanut Butter +৳50) */}
         {product.add_ons && product.add_ons.length > 0 && (
           <div className="mt-2 flex flex-wrap justify-center gap-1.5">
             {product.add_ons.map((addon) => {
@@ -115,7 +118,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                       : 'bg-[#FAF6EC] text-[#4E5A4F] border-[#E0DCD0] hover:border-[#226B3A]'
                   }`}
                 >
-                  <span>+ {addon.name} (+৳{addon.price})</span>
+                  <span>+ {getLocalizedAddOnName(addon.name, lang)} (+৳{addon.price})</span>
                   {isChecked && <Check className="w-2.5 h-2.5" />}
                 </button>
               );
@@ -124,13 +127,12 @@ export default function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* Bottom 2-Button Pill Row Matching Mockup */}
       <div className="grid grid-cols-2 gap-2 mt-4 pt-1">
         <Link
           href={`/menu/${product.slug}`}
           className="py-1.5 px-2 rounded-full border border-[#C9D2C5] hover:border-[#226B3A] text-[#173E26] hover:bg-[#FAF6EC] text-[11px] font-semibold transition-colors flex items-center justify-center"
         >
-          View Details
+          {t.menu.viewDetails}
         </Link>
 
         <button
@@ -144,15 +146,17 @@ export default function ProductCard({ product }: ProductCardProps) {
               : 'bg-[#226B3A] hover:bg-[#19542D] text-white shadow-2xs'
           }`}
         >
-          {added ? (
+          {!product.is_available ? (
+            <span>{t.menu.soldOut}</span>
+          ) : added ? (
             <>
               <Check className="w-3 h-3" />
-              <span>Added</span>
+              <span>{t.menu.added}</span>
             </>
           ) : (
             <>
               <ShoppingCart className="w-3 h-3" />
-              <span>Add to Cart</span>
+              <span>{t.menu.addToCart}</span>
             </>
           )}
         </button>

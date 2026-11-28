@@ -6,8 +6,10 @@ import { ChevronLeft, ChevronRight, Leaf, CheckCircle, Send, Star } from 'lucide
 import { InstagramIcon } from '@/components/ui/SocialIcons';
 import { Review } from '@/types/database';
 import { getReviews, getStoreSettings } from '@/lib/supabase/service';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function ReviewsAndSocialSection() {
+  const { t } = useLanguage();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -93,7 +95,7 @@ export default function ReviewsAndSocialSection() {
             <div className="flex items-center justify-center space-x-2 text-[#173E26]">
               <Leaf className="w-3.5 h-3.5 fill-[#4B9B36] text-[#226B3A]" />
               <h2 className="font-serif font-extrabold text-lg sm:text-xl tracking-tight uppercase">
-                WHAT OUR CUSTOMERS SAY
+                {t.reviewsAndSocial.reviewsHeading}
               </h2>
               <Leaf className="w-3.5 h-3.5 fill-[#4B9B36] text-[#226B3A] -scale-x-100" />
             </div>
@@ -101,7 +103,7 @@ export default function ReviewsAndSocialSection() {
             {submitted && (
               <div className="bg-[#E5F0DC] text-[#173E26] px-4 py-2.5 rounded-xl flex items-center gap-2 text-xs">
                 <CheckCircle className="w-4 h-4 text-[#226B3A] shrink-0" />
-                <span>Thank you! Your review has been submitted for approval.</span>
+                <span>{t.reviewsAndSocial.submittedMsg}</span>
               </div>
             )}
 
@@ -135,13 +137,13 @@ export default function ReviewsAndSocialSection() {
                 ) : (
                   <div className="text-center space-y-2 py-1">
                     <p className="text-xs text-[#4E5A4F] leading-relaxed">
-                      Freshly handcrafted daily in Uttara. Ordered from FITBOWL? Be the first to share your review!
+                      {t.reviewsAndSocial.emptyMsg}
                     </p>
                     <button
                       onClick={() => setShowForm(!showForm)}
                       className="text-[11px] font-bold text-[#226B3A] hover:underline cursor-pointer"
                     >
-                      + Write a Review
+                      {t.reviewsAndSocial.writeReview}
                     </button>
                   </div>
                 )}
@@ -157,7 +159,6 @@ export default function ReviewsAndSocialSection() {
               </button>
             </div>
 
-            {/* Dots & Write Review Toggle */}
             <div className="flex items-center justify-center gap-3 pt-1">
               <div className="flex items-center gap-1.5">
                 {(reviews.length > 0 ? reviews : [0, 1, 2]).map((_, idx) => (
@@ -176,7 +177,7 @@ export default function ReviewsAndSocialSection() {
                   onClick={() => setShowForm(!showForm)}
                   className="text-[11px] font-semibold text-[#226B3A] hover:underline ml-2 cursor-pointer"
                 >
-                  + Leave a Review
+                  {t.reviewsAndSocial.leaveReview}
                 </button>
               )}
             </div>
@@ -190,14 +191,14 @@ export default function ReviewsAndSocialSection() {
                   <input
                     type="text"
                     required
-                    placeholder="Your Name"
+                    placeholder={t.reviewsAndSocial.yourName}
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
                     className="px-3 py-2 rounded-xl border border-[#E6E2D6] focus:outline-none focus:border-[#226B3A]"
                   />
                   <input
                     type="text"
-                    placeholder="Uttara Sector"
+                    placeholder={t.reviewsAndSocial.uttaraSector}
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     className="px-3 py-2 rounded-xl border border-[#E6E2D6] focus:outline-none focus:border-[#226B3A]"
@@ -213,20 +214,20 @@ export default function ReviewsAndSocialSection() {
                 <textarea
                   rows={2}
                   required
-                  placeholder="Share your feedback..."
+                  placeholder={t.reviewsAndSocial.shareFeedback}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-[#E6E2D6] focus:outline-none focus:border-[#226B3A]"
                 />
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setShowForm(false)} className="text-[#4E5A4F] px-3 py-1">
-                    Cancel
+                    {t.reviewsAndSocial.cancel}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-1.5 rounded-full bg-[#226B3A] text-white font-semibold flex items-center gap-1"
                   >
-                    <Send className="w-3 h-3" /> Submit
+                    <Send className="w-3 h-3" /> {t.reviewsAndSocial.submit}
                   </button>
                 </div>
               </form>
@@ -238,7 +239,7 @@ export default function ReviewsAndSocialSection() {
             <div className="flex items-center justify-center lg:justify-start space-x-2 text-[#173E26]">
               <InstagramIcon className="w-4 h-4 text-[#226B3A]" />
               <h2 className="font-serif font-extrabold text-lg sm:text-xl tracking-tight uppercase">
-                FOLLOW US ON INSTAGRAM
+                {t.reviewsAndSocial.instaHeading}
               </h2>
             </div>
 
@@ -268,7 +269,7 @@ export default function ReviewsAndSocialSection() {
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-full bg-white hover:bg-[#E5F0DC]/50 border border-[#C9D2C5] text-[#173E26] font-semibold text-xs whitespace-nowrap transition-colors shadow-2xs shrink-0"
               >
-                Follow Us
+                {t.reviewsAndSocial.followUs}
               </a>
             </div>
           </div>

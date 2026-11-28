@@ -11,17 +11,22 @@ import ProductCard from '@/components/ui/ProductCard';
 import { Product, ProductAddOn, ProductVariant } from '@/types/database';
 import { getProductBySlug, getProducts } from '@/lib/supabase/service';
 import { useCart } from '@/context/CartContext';
-import { 
-  ArrowLeft, 
-  ShoppingBag, 
-  Check, 
-  Plus, 
-  Minus, 
-  ShieldCheck, 
-  Leaf, 
-  Clock, 
+import { useLanguage } from '@/context/LanguageContext';
+import {
+  getLocalizedProduct,
+  getLocalizedIngredient,
+  getLocalizedVariantName,
+  getLocalizedAddOnName,
+} from '@/lib/i18n/translations';
+import {
+  ArrowLeft,
+  ShoppingBag,
+  Check,
+  Plus,
+  Minus,
+  Leaf,
   Sparkles,
-  MapPin
+  MapPin,
 } from 'lucide-react';
 
 interface Props {
@@ -32,6 +37,7 @@ export default function ProductDetailPage({ params }: Props) {
   const resolvedParams = use(params);
   const router = useRouter();
   const { addToCart } = useCart();
+  const { lang, t } = useLanguage();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -62,10 +68,10 @@ export default function ProductDetailPage({ params }: Props) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FFF9EF]">
+      <div className="min-h-screen flex flex-col bg-[#FAF6EC]">
         <Header />
         <div className="flex-1 flex items-center justify-center p-12">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#287A48]" />
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#226B3A]" />
         </div>
         <Footer />
       </div>
@@ -74,21 +80,19 @@ export default function ProductDetailPage({ params }: Props) {
 
   if (!product) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FFF9EF]">
+      <div className="min-h-screen flex flex-col bg-[#FAF6EC]">
         <Header />
         <div className="flex-1 max-w-xl mx-auto text-center py-24 px-4">
-          <div className="w-16 h-16 rounded-full bg-[#F1F5EF] flex items-center justify-center text-[#287A48] mx-auto mb-4">
+          <div className="w-16 h-16 rounded-full bg-[#E5F0DC] flex items-center justify-center text-[#226B3A] mx-auto mb-4">
             <Leaf className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-bold text-[#303631] mb-2">Item Not Found</h2>
-          <p className="text-sm text-[#6B726C] mb-6">
-            The wholesome bowl or snack you are looking for is either unavailable or has moved.
-          </p>
+          <h2 className="text-2xl font-bold text-[#173E26] mb-2">{t.productDetail.notFoundTitle}</h2>
+          <p className="text-sm text-[#4E5A4F] mb-6">{t.productDetail.notFoundDesc}</p>
           <Link
             href="/menu"
-            className="inline-flex items-center px-6 py-3 rounded-full bg-[#287A48] text-white text-sm font-bold shadow-sm"
+            className="inline-flex items-center px-6 py-3 rounded-full bg-[#226B3A] text-white text-sm font-bold shadow-sm"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Full Menu
+            <ArrowLeft className="w-4 h-4 mr-2" /> {t.productDetail.backFullMenu}
           </Link>
         </div>
         <Footer />
@@ -96,12 +100,12 @@ export default function ProductDetailPage({ params }: Props) {
     );
   }
 
+  const localized = getLocalizedProduct(product, lang);
+
   const toggleAddOn = (addon: ProductAddOn) => {
     setSelectedAddOns((prev) => {
       const exists = prev.some((a) => a.id === addon.id);
-      if (exists) {
-        return prev.filter((a) => a.id !== addon.id);
-      }
+      if (exists) return prev.filter((a) => a.id !== addon.id);
       return [...prev, addon];
     });
   };
@@ -135,79 +139,74 @@ export default function ProductDetailPage({ params }: Props) {
   const otherProducts = allProducts.filter((p) => p.id !== product.id).slice(0, 3);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9EF]">
+    <div className="min-h-screen flex flex-col bg-[#FAF6EC]">
       <Header />
 
       <main className="flex-1 py-10 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          {/* Breadcrumb / Back Link */}
           <div className="mb-8">
             <Link
               href="/menu"
-              className="inline-flex items-center text-sm font-bold text-[#6B726C] hover:text-[#287A48] transition-colors"
+              className="inline-flex items-center text-sm font-bold text-[#4E5A4F] hover:text-[#226B3A] transition-colors"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              <span>Back to Menu</span>
+              <span>{t.productDetail.backToMenu}</span>
             </Link>
           </div>
 
-          {/* Product Detail Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start bg-white rounded-3xl lg:rounded-[40px] p-6 sm:p-10 lg:p-12 border border-[#E4EAE1] shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start bg-white rounded-3xl lg:rounded-[40px] p-6 sm:p-10 lg:p-12 border border-[#E6E2D6] shadow-sm">
             
-            {/* Left: Product Image */}
             <div className="lg:col-span-6">
-              <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-[#F1F5EF] border border-[#E4EAE1] shadow-xs">
+              <div className="relative aspect-square w-full rounded-3xl overflow-hidden bg-[#E5F0DC] border border-[#E6E2D6] shadow-xs">
                 <Image
                   src={product.image_url}
-                  alt={product.name}
+                  alt={localized.name}
                   fill
                   className="object-cover"
                   priority
                 />
-                <span className="absolute top-4 left-4 bg-[#1E5638] text-white text-xs font-black uppercase px-3.5 py-1.5 rounded-full shadow-md">
-                  Fresh Daily
+                <span className="absolute top-4 left-4 bg-[#173E26] text-white text-xs font-black uppercase px-3.5 py-1.5 rounded-full shadow-md">
+                  {t.productDetail.freshDaily}
                 </span>
               </div>
 
-              {/* Delivery notice */}
-              <div className="mt-5 p-4 rounded-2xl bg-[#F1F5EF] border border-[#287A48]/15 flex items-center space-x-3 text-xs text-[#303631]">
-                <MapPin className="w-5 h-5 text-[#287A48] shrink-0" />
+              <div className="mt-5 p-4 rounded-2xl bg-[#E5F0DC]/60 border border-[#226B3A]/15 flex items-center space-x-3 text-xs text-[#173E26]">
+                <MapPin className="w-5 h-5 text-[#226B3A] shrink-0" />
                 <span>
-                  Delivering fast to all sectors in <strong>Uttara, Dhaka</strong>. Prepared fresh upon order placement.
+                  {t.productDetail.deliveryNoticePrefix}{' '}
+                  <strong>{t.productDetail.deliveryNoticeLocation}</strong>
+                  {t.productDetail.deliveryNoticeSuffix}
                 </span>
               </div>
             </div>
 
-            {/* Right: Details, Ingredients, Add-ons & CTA */}
             <div className="lg:col-span-6 flex flex-col space-y-6">
               
               <div>
-                <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#287A48] uppercase tracking-wider mb-2">
+                <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#226B3A] uppercase tracking-wider mb-2">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Wholesome Nutrition</span>
+                  <span>{t.productDetail.nutritionTag}</span>
                 </div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#303631] font-heading tracking-tight leading-tight">
-                  {product.name}
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#173E26] font-serif tracking-tight leading-tight">
+                  {localized.name}
                 </h1>
                 <div className="mt-3 flex items-baseline gap-3">
-                  <span className="font-heading font-black text-3xl text-[#287A48]">
+                  <span className="font-heading font-black text-3xl text-[#226B3A]">
                     ৳{unitPrice}
                   </span>
-                  <span className="text-xs text-[#6B726C]">BDT (Bangladeshi Taka)</span>
+                  <span className="text-xs text-[#4E5A4F]">{t.productDetail.currencyLabel}</span>
                 </div>
               </div>
 
-              {/* Full Description */}
-              <p className="text-sm sm:text-base text-[#6B726C] leading-relaxed">
-                {product.full_description}
+              <p className="text-sm sm:text-base text-[#4E5A4F] leading-relaxed">
+                {localized.full_description}
               </p>
 
-              {/* Size / Variant Selector */}
               {product.variants && product.variants.length > 0 && (
-                <div className="p-4 rounded-2xl bg-[#F1F5EF] border border-[#E4EAE1] space-y-3">
-                  <h3 className="text-xs font-extrabold text-[#303631] uppercase tracking-wider">
-                    Select Size / Variant:
+                <div className="p-4 rounded-2xl bg-[#E5F0DC]/50 border border-[#E6E2D6] space-y-3">
+                  <h3 className="text-xs font-extrabold text-[#173E26] uppercase tracking-wider">
+                    {t.productDetail.selectSize}
                   </h3>
                   <div className="grid grid-cols-2 gap-3">
                     {product.variants.map((variant) => {
@@ -219,12 +218,14 @@ export default function ProductDetailPage({ params }: Props) {
                           onClick={() => setSelectedVariant(variant)}
                           className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
                             isSelected
-                              ? 'bg-[#287A48] text-white border-[#287A48] shadow-sm'
-                              : 'bg-white text-[#303631] border-[#E4EAE1] hover:border-[#287A48]'
+                              ? 'bg-[#226B3A] text-white border-[#226B3A] shadow-sm'
+                              : 'bg-white text-[#173E26] border-[#E6E2D6] hover:border-[#226B3A]'
                           }`}
                         >
-                          <span className="text-sm font-bold">{variant.name}</span>
-                          <span className={`text-sm font-extrabold ${isSelected ? 'text-[#A3CF45]' : 'text-[#287A48]'}`}>
+                          <span className="text-sm font-bold">
+                            {getLocalizedVariantName(variant.name, lang)}
+                          </span>
+                          <span className={`text-sm font-extrabold ${isSelected ? 'text-[#A3CF45]' : 'text-[#226B3A]'}`}>
                             ৳{variant.price}
                           </span>
                         </button>
@@ -234,29 +235,27 @@ export default function ProductDetailPage({ params }: Props) {
                 </div>
               )}
 
-              {/* Ingredients List Badges */}
               <div>
-                <h3 className="text-xs font-extrabold text-[#303631] uppercase tracking-wider mb-3">
-                  Ingredients:
+                <h3 className="text-xs font-extrabold text-[#173E26] uppercase tracking-wider mb-3">
+                  {t.productDetail.ingredientsLabel}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {product.ingredients.map((ing, i) => (
                     <span
                       key={i}
-                      className="inline-flex items-center text-xs font-medium bg-[#F1F5EF] text-[#287A48] px-3 py-1.5 rounded-full border border-[#E4EAE1]"
+                      className="inline-flex items-center text-xs font-medium bg-[#E5F0DC]/70 text-[#226B3A] px-3 py-1.5 rounded-full border border-[#E6E2D6]"
                     >
-                      <Leaf className="w-3 h-3 mr-1 text-[#287A48]" />
-                      {ing}
+                      <Leaf className="w-3 h-3 mr-1 text-[#226B3A]" />
+                      {getLocalizedIngredient(ing, lang)}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* Optional Add-ons */}
               {product.add_ons && product.add_ons.length > 0 && (
-                <div className="p-4 rounded-2xl bg-[#FFF9EF] border border-[#E4EAE1] space-y-3">
-                  <h3 className="text-xs font-extrabold text-[#303631] uppercase tracking-wider">
-                    Optional Add-on:
+                <div className="p-4 rounded-2xl bg-[#FAF6EC] border border-[#E6E2D6] space-y-3">
+                  <h3 className="text-xs font-extrabold text-[#173E26] uppercase tracking-wider">
+                    {t.productDetail.optionalAddon}
                   </h3>
                   <div className="space-y-2">
                     {product.add_ons.map((addon) => {
@@ -266,8 +265,8 @@ export default function ProductDetailPage({ params }: Props) {
                           key={addon.id}
                           className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                             isChecked
-                              ? 'bg-white border-[#287A48] shadow-xs'
-                              : 'bg-white/60 border-[#E4EAE1] hover:border-[#287A48]/50'
+                              ? 'bg-white border-[#226B3A] shadow-xs'
+                              : 'bg-white/60 border-[#E6E2D6] hover:border-[#226B3A]/50'
                           }`}
                         >
                           <div className="flex items-center space-x-3">
@@ -275,11 +274,13 @@ export default function ProductDetailPage({ params }: Props) {
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => toggleAddOn(addon)}
-                              className="w-4 h-4 text-[#287A48] rounded focus:ring-[#287A48]"
+                              className="w-4 h-4 text-[#226B3A] rounded focus:ring-[#226B3A]"
                             />
-                            <span className="text-sm font-bold text-[#303631]">{addon.name}</span>
+                            <span className="text-sm font-bold text-[#173E26]">
+                              {getLocalizedAddOnName(addon.name, lang)}
+                            </span>
                           </div>
-                          <span className="text-sm font-extrabold text-[#287A48]">
+                          <span className="text-sm font-extrabold text-[#226B3A]">
                             +৳{addon.price}
                           </span>
                         </label>
@@ -289,23 +290,24 @@ export default function ProductDetailPage({ params }: Props) {
                 </div>
               )}
 
-              {/* Quantity Controls & Live Total */}
               <div className="pt-2 flex items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold text-[#6B726C] block mb-1.5 uppercase">Quantity</span>
-                  <div className="flex items-center space-x-2 border border-[#E4EAE1] rounded-full p-1 bg-[#F1F5EF]/60">
+                  <span className="text-xs font-bold text-[#4E5A4F] block mb-1.5 uppercase">
+                    {t.productDetail.quantity}
+                  </span>
+                  <div className="flex items-center space-x-2 border border-[#E6E2D6] rounded-full p-1 bg-[#FAF6EC]">
                     <button
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#303631] hover:bg-[#287A48] hover:text-white transition-colors font-bold shadow-xs cursor-pointer"
+                      className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#173E26] hover:bg-[#226B3A] hover:text-white transition-colors font-bold shadow-xs cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-8 text-center text-sm font-bold text-[#303631]">
+                    <span className="w-8 text-center text-sm font-bold text-[#173E26]">
                       {quantity}
                     </span>
                     <button
                       onClick={() => setQuantity((q) => q + 1)}
-                      className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#303631] hover:bg-[#287A48] hover:text-white transition-colors font-bold shadow-xs cursor-pointer"
+                      className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#173E26] hover:bg-[#226B3A] hover:text-white transition-colors font-bold shadow-xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -313,53 +315,53 @@ export default function ProductDetailPage({ params }: Props) {
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs font-bold text-[#6B726C] block mb-1 uppercase">Total Price</span>
-                  <span className="font-heading font-black text-2xl sm:text-3xl text-[#287A48]">
+                  <span className="text-xs font-bold text-[#4E5A4F] block mb-1 uppercase">
+                    {t.productDetail.totalPrice}
+                  </span>
+                  <span className="font-heading font-black text-2xl sm:text-3xl text-[#226B3A]">
                     ৳{totalPrice}
                   </span>
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4">
                 <button
                   onClick={handleAddToCart}
-                  className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#287A48] hover:bg-[#21663c] text-white font-bold text-sm transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#226B3A] hover:bg-[#19542D] text-white font-bold text-sm transition-all shadow-md active:scale-95 cursor-pointer"
                 >
                   {addedNotice ? (
                     <>
                       <Check className="w-4 h-4 text-[#A3CF45]" />
-                      <span>Added to Cart!</span>
+                      <span>{t.productDetail.addedToCart}</span>
                     </>
                   ) : (
                     <>
                       <ShoppingBag className="w-4 h-4" />
-                      <span>Add to Cart</span>
+                      <span>{t.productDetail.addToCart}</span>
                     </>
                   )}
                 </button>
 
                 <button
                   onClick={handleOrderNow}
-                  className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#A3CF45] hover:bg-[#92bc39] text-[#1E5638] font-black text-sm uppercase tracking-wide transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#A3CF45] hover:bg-[#92bc39] text-[#173E26] font-black text-sm uppercase tracking-wide transition-all shadow-md active:scale-95 cursor-pointer"
                 >
-                  <span>Order Now</span>
+                  <span>{t.productDetail.orderNow}</span>
                 </button>
               </div>
 
-              {/* Trust Indicators */}
-              <div className="pt-4 border-t border-[#E4EAE1] grid grid-cols-3 gap-2 text-center text-[11px] text-[#6B726C]">
-                <div className="p-2 bg-[#F1F5EF] rounded-xl">
-                  <span className="block font-bold text-[#303631]">100% Wholesome</span>
-                  <span>No preservatives</span>
+              <div className="pt-4 border-t border-[#E6E2D6] grid grid-cols-3 gap-2 text-center text-[11px] text-[#4E5A4F]">
+                <div className="p-2 bg-[#E5F0DC]/60 rounded-xl">
+                  <span className="block font-bold text-[#173E26]">{t.productDetail.trust1Title}</span>
+                  <span>{t.productDetail.trust1Sub}</span>
                 </div>
-                <div className="p-2 bg-[#F1F5EF] rounded-xl">
-                  <span className="block font-bold text-[#303631]">Uttara Delivery</span>
-                  <span>30-45 mins</span>
+                <div className="p-2 bg-[#E5F0DC]/60 rounded-xl">
+                  <span className="block font-bold text-[#173E26]">{t.productDetail.trust2Title}</span>
+                  <span>{t.productDetail.trust2Sub}</span>
                 </div>
-                <div className="p-2 bg-[#F1F5EF] rounded-xl">
-                  <span className="block font-bold text-[#303631]">Cash on Delivery</span>
-                  <span>Pay at doorstep</span>
+                <div className="p-2 bg-[#E5F0DC]/60 rounded-xl">
+                  <span className="block font-bold text-[#173E26]">{t.productDetail.trust3Title}</span>
+                  <span>{t.productDetail.trust3Sub}</span>
                 </div>
               </div>
 
@@ -367,16 +369,13 @@ export default function ProductDetailPage({ params }: Props) {
 
           </div>
 
-          {/* Related Dishes */}
           {otherProducts.length > 0 && (
             <div className="mt-20">
               <div className="text-center mb-10">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#303631] font-heading">
-                  More Wholesome Favorites
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#173E26] font-serif">
+                  {t.productDetail.relatedTitle}
                 </h2>
-                <p className="text-sm text-[#6B726C] mt-1">
-                  Complete your order with another fresh bowl or snack
-                </p>
+                <p className="text-sm text-[#4E5A4F] mt-1">{t.productDetail.relatedSub}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
