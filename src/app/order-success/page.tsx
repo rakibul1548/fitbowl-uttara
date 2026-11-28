@@ -169,7 +169,7 @@ function OrderSuccessContent() {
 
         <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
           <a
-            href={`https://wa.me/8801711234567?text=${whatsappMessage}`}
+            href={`https://wa.me/8801963957650?text=${whatsappMessage}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:flex-1 flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm active:scale-98"
