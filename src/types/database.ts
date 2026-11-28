@@ -132,6 +132,8 @@ export interface StoreSettings {
     phone: string;
     whatsapp: string;
     email: string;
+    notification_email?: string;
+    email_notifications_enabled?: boolean;
     address: string;
     instagram: string;
     facebook: string;

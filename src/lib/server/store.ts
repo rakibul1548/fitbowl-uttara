@@ -16,6 +16,7 @@ import {
   INITIAL_CUSTOMERS,
   INITIAL_REVIEWS,
   normalizeProductNames,
+  normalizeSettings,
 } from '@/lib/constants/seed';
 
 interface FitbowlDatabase {
@@ -71,7 +72,7 @@ async function readDb(): Promise<FitbowlDatabase> {
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
           customers: Array.isArray(parsed.customers) ? parsed.customers : [],
           reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-          settings: parsed.settings || cloneDefault().settings,
+          settings: normalizeSettings(parsed.settings),
         };
       }
     } catch (err: any) {
@@ -92,7 +93,7 @@ async function readDb(): Promise<FitbowlDatabase> {
         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
         customers: Array.isArray(parsed.customers) ? parsed.customers : [],
         reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-        settings: parsed.settings || cloneDefault().settings,
+        settings: normalizeSettings(parsed.settings),
       };
       globalForStore.__fitbowlDb = merged;
       return merged;

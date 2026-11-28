@@ -1,20 +1,43 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Settings, Save, Check, Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
+import { Settings, Save, Check, Phone, MapPin, Clock, ShieldCheck, Mail, Send, Bell, AlertCircle } from 'lucide-react';
 import { StoreSettings } from '@/types/database';
 import { getStoreSettings, updateStoreSettings } from '@/lib/supabase/service';
+
+interface EmailProviderStatus {
+  configured: boolean;
+  provider: 'resend' | 'gmail-smtp' | 'unconfigured';
+  notificationEmail: string;
+  enabled: boolean;
+}
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<EmailProviderStatus | null>(null);
+  const [sendingTest, setSendingTest] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
 
   useEffect(() => {
     async function load() {
       try {
-        const data = await getStoreSettings();
-        setSettings(data);
+        const [data, statusRes] = await Promise.all([
+          getStoreSettings(),
+          fetch('/api/test-email').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ]);
+        setSettings({
+          ...data,
+          brand_info: {
+            ...data.brand_info,
+            notification_email: data.brand_info.notification_email || 'rakibul122601@gmail.com',
+            email_notifications_enabled: data.brand_info.email_notifications_enabled ?? true,
+          },
+        });
+        if (statusRes) {
+          setEmailStatus(statusRes);
+        }
       } catch (e) {
         console.error(e);
       } finally {
@@ -30,6 +53,39 @@ export default function AdminSettingsPage() {
     await updateStoreSettings(settings);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
+  };
+
+  const handleSendTestEmail = async () => {
+    if (!settings) return;
+    const recipient = settings.brand_info.notification_email?.trim() || 'rakibul122601@gmail.com';
+    setSendingTest(true);
+    setTestResult(null);
+    try {
+      const res = await fetch('/api/test-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: recipient }),
+      });
+      const data = await res.json();
+      if (data.sent) {
+        setTestResult({
+          ok: true,
+          message: `Test email sent to ${data.recipient} via ${data.provider === 'resend' ? 'Resend' : 'Gmail SMTP'}!`,
+        });
+      } else {
+        setTestResult({
+          ok: false,
+          message: data.error || 'Email delivery failed. Please check Vercel environment variables.',
+        });
+      }
+    } catch (err) {
+      setTestResult({
+        ok: false,
+        message: err instanceof Error ? err.message : 'Failed to reach /api/test-email',
+      });
+    } finally {
+      setSendingTest(false);
+    }
   };
 
   if (loading || !settings) {
@@ -184,6 +240,122 @@ export default function AdminSettingsPage() {
               />
             </div>
           </div>
+        </div>
+
+        {/* Order Email Notifications */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E4EAE1] shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E4EAE1]">
+            <h2 className="font-heading font-bold text-base text-[#303631] flex items-center gap-2">
+              <Bell className="w-4 h-4 text-[#287A48]" />
+              Order Email Notifications
+            </h2>
+            {emailStatus && (
+              <span
+                className={`text-[11px] font-bold px-3 py-1 rounded-full border ${
+                  emailStatus.configured
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                }`}
+              >
+                {emailStatus.configured
+                  ? emailStatus.provider === 'resend'
+                    ? 'Resend API Active'
+                    : 'Gmail SMTP Active'
+                  : 'Provider Secret Needed in Vercel'}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-end">
+            <div>
+              <label className="block font-bold text-[#303631] uppercase tracking-wide mb-1">
+                Notification Recipient Email
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#6B726C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="email"
+                  required
+                  value={settings.brand_info.notification_email ?? 'rakibul122601@gmail.com'}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      brand_info: { ...settings.brand_info, notification_email: e.target.value },
+                    })
+                  }
+                  placeholder="rakibul122601@gmail.com"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E4EAE1] text-sm text-[#303631] focus:outline-none focus:border-[#287A48]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F6F8F5] px-4 py-2.5 rounded-xl border border-[#E4EAE1]">
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={settings.brand_info.email_notifications_enabled !== false}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      brand_info: {
+                        ...settings.brand_info,
+                        email_notifications_enabled: e.target.checked,
+                      },
+                    })
+                  }
+                  className="w-4 h-4 accent-[#287A48] rounded cursor-pointer"
+                />
+                <span className="font-bold text-[#303631] text-xs">
+                  Send email on every new order
+                </span>
+              </label>
+
+              <button
+                type="button"
+                disabled={sendingTest}
+                onClick={handleSendTestEmail}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white hover:bg-[#EAF3EA] text-[#287A48] border border-[#287A48]/30 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" />
+                {sendingTest ? 'Sending...' : 'Send Test Email'}
+              </button>
+            </div>
+          </div>
+
+          {testResult && (
+            <div
+              className={`rounded-2xl px-4 py-3 text-xs font-medium flex items-start gap-2 border ${
+                testResult.ok
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-amber-50 text-amber-900 border-amber-200'
+              }`}
+            >
+              {testResult.ok ? (
+                <Check className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+              )}
+              <span>{testResult.message}</span>
+            </div>
+          )}
+
+          {emailStatus && !emailStatus.configured && (
+            <p className="text-[11px] text-[#6B726C] leading-relaxed">
+              To deliver real emails from production, add either{' '}
+              <code className="px-1.5 py-0.5 rounded bg-[#F6F8F5] text-[#303631] font-mono">
+                GMAIL_APP_PASSWORD
+              </code>{' '}
+              (with{' '}
+              <code className="px-1.5 py-0.5 rounded bg-[#F6F8F5] text-[#303631] font-mono">
+                GMAIL_USER=rakibul122601@gmail.com
+              </code>
+              ) or{' '}
+              <code className="px-1.5 py-0.5 rounded bg-[#F6F8F5] text-[#303631] font-mono">
+                RESEND_API_KEY
+              </code>{' '}
+              in your Vercel Project Environment Variables and redeploy.
+            </p>
+          )}
         </div>
 
         {/* Delivery Rules */}

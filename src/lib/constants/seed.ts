@@ -158,6 +158,8 @@ export const INITIAL_SETTINGS: StoreSettings = {
     phone: '+880 1711-234567',
     whatsapp: '+8801711234567',
     email: 'orders@fitbowl-uttara.com',
+    notification_email: 'rakibul122601@gmail.com',
+    email_notifications_enabled: true,
     address: 'Sector 11, Uttara, Dhaka 1230, Bangladesh',
     instagram: 'https://instagram.com/fitbowl.uttara',
     facebook: 'https://facebook.com/fitbowl.uttara',
@@ -170,6 +172,23 @@ export const INITIAL_SETTINGS: StoreSettings = {
     service_area: 'Uttara, Dhaka',
   },
 };
+
+export function normalizeSettings(settings?: Partial<StoreSettings> | null): StoreSettings {
+  return {
+    brand_info: {
+      ...INITIAL_SETTINGS.brand_info,
+      ...(settings?.brand_info || {}),
+      notification_email:
+        settings?.brand_info?.notification_email || INITIAL_SETTINGS.brand_info.notification_email,
+      email_notifications_enabled:
+        settings?.brand_info?.email_notifications_enabled ?? true,
+    },
+    delivery_rules: {
+      ...INITIAL_SETTINGS.delivery_rules,
+      ...(settings?.delivery_rules || {}),
+    },
+  };
+}
 
 export const INITIAL_DELIVERY_AREAS: DeliveryArea[] = [
   { id: 'area-1', name: 'Uttara Sector 1 – 7', delivery_fee: 50, estimated_delivery_minutes: 30, is_active: true },

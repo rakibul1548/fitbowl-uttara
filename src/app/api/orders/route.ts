@@ -5,7 +5,12 @@ import {
   serverCreateOrder,
   serverUpdateOrderStatus,
   serverGetProducts,
+  serverGetSettings,
 } from '@/lib/server/store';
+import {
+  sendOrderNotificationEmail,
+  DEFAULT_NOTIFICATION_EMAIL,
+} from '@/lib/server/email';
 import { INITIAL_DELIVERY_AREAS } from '@/lib/constants/seed';
 import { OrderItem, OrderStatus } from '@/types/database';
 
@@ -136,9 +141,23 @@ export async function POST(req: NextRequest) {
       items: verifiedOrderItems,
     });
 
+    // Send admin notification email (non-blocking if unconfigured)
+    let emailNotification = null;
+    try {
+      const settings = await serverGetSettings();
+      if (settings.brand_info.email_notifications_enabled !== false) {
+        const targetEmail =
+          settings.brand_info.notification_email || DEFAULT_NOTIFICATION_EMAIL;
+        emailNotification = await sendOrderNotificationEmail(created, targetEmail);
+      }
+    } catch (emailErr) {
+      console.error('Order email notification error:', emailErr);
+    }
+
     return NextResponse.json({
       success: true,
       order: created,
+      emailNotification,
     });
   } catch (err: any) {
     console.error('Order creation error:', err);
