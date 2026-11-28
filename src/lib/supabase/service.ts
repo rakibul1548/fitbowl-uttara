@@ -4,6 +4,7 @@ import {
   INITIAL_SETTINGS,
   INITIAL_DELIVERY_AREAS,
   normalizeProductNames,
+  normalizeSettings,
 } from '@/lib/constants/seed';
 
 export { INITIAL_PRODUCTS, INITIAL_SETTINGS, INITIAL_DELIVERY_AREAS };
@@ -227,35 +228,44 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     if (res.ok) {
       const data = await res.json();
       if (data.success && data.settings) {
-        setStored(STORAGE_KEYS.SETTINGS, data.settings);
-        return data.settings;
+        const normalized = normalizeSettings(data.settings);
+        setStored(STORAGE_KEYS.SETTINGS, normalized);
+        return normalized;
       }
     }
   } catch (e) {
     console.warn('API fetch settings failed:', e);
   }
-  return getStored<StoreSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
+  return normalizeSettings(getStored<StoreSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS));
 }
 
 export async function updateStoreSettings(settings: StoreSettings): Promise<StoreSettings> {
+  const payload = normalizeSettings(settings);
   try {
     const res = await fetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(settings),
+      body: JSON.stringify(payload),
     });
     if (res.ok) {
       const data = await res.json();
       if (data.success && data.settings) {
-        setStored(STORAGE_KEYS.SETTINGS, data.settings);
-        return data.settings;
+        const normalized = normalizeSettings(data.settings);
+        setStored(STORAGE_KEYS.SETTINGS, normalized);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('fitbowl-settings-updated', { detail: normalized }));
+        }
+        return normalized;
       }
     }
   } catch (e) {
     console.warn('API update settings failed:', e);
   }
-  setStored(STORAGE_KEYS.SETTINGS, settings);
-  return settings;
+  setStored(STORAGE_KEYS.SETTINGS, payload);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('fitbowl-settings-updated', { detail: payload }));
+  }
+  return payload;
 }
 
 export async function getDeliveryAreas(): Promise<DeliveryArea[]> {

@@ -167,6 +167,7 @@ export const INITIAL_SETTINGS: StoreSettings = {
   },
   delivery_rules: {
     default_fee: 60,
+    is_free_delivery: false,
     free_delivery_above: 1000,
     min_order_amount: 250,
     service_area: 'Uttara, Dhaka',
@@ -174,6 +175,17 @@ export const INITIAL_SETTINGS: StoreSettings = {
 };
 
 export function normalizeSettings(settings?: Partial<StoreSettings> | null): StoreSettings {
+  const rawDefaultFee = Number(
+    settings?.delivery_rules?.default_fee ?? INITIAL_SETTINGS.delivery_rules.default_fee
+  );
+  const rawFreeAbove = Number(
+    settings?.delivery_rules?.free_delivery_above ??
+      INITIAL_SETTINGS.delivery_rules.free_delivery_above
+  );
+  const defaultFee = Number.isFinite(rawDefaultFee) && rawDefaultFee >= 0 ? rawDefaultFee : 60;
+  const freeDeliveryAbove =
+    Number.isFinite(rawFreeAbove) && rawFreeAbove >= 0 ? rawFreeAbove : 0;
+
   return {
     brand_info: {
       ...INITIAL_SETTINGS.brand_info,
@@ -186,6 +198,9 @@ export function normalizeSettings(settings?: Partial<StoreSettings> | null): Sto
     delivery_rules: {
       ...INITIAL_SETTINGS.delivery_rules,
       ...(settings?.delivery_rules || {}),
+      default_fee: defaultFee,
+      free_delivery_above: freeDeliveryAbove,
+      is_free_delivery: Boolean(settings?.delivery_rules?.is_free_delivery ?? false),
     },
   };
 }

@@ -23,15 +23,22 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { INITIAL_DELIVERY_AREAS } from '@/lib/supabase/service';
+import { useStoreSettings } from '@/hooks/useStoreSettings';
+import { calculateDeliveryFee, formatDeliveryFeeLabel } from '@/lib/delivery';
 
 export default function CartPage() {
   const { items, updateQuantity, removeFromCart, clearCart, subtotal, totalItemsCount } = useCart();
   const { lang, t } = useLanguage();
+  const { settings } = useStoreSettings();
   const [selectedAreaId, setSelectedAreaId] = useState(INITIAL_DELIVERY_AREAS[1].id);
 
   const selectedArea =
     INITIAL_DELIVERY_AREAS.find((a) => a.id === selectedAreaId) || INITIAL_DELIVERY_AREAS[0];
-  const deliveryFee = items.length > 0 ? selectedArea.delivery_fee : 0;
+  const deliveryCalc = calculateDeliveryFee(
+    items.length > 0 ? subtotal : 0,
+    settings.delivery_rules
+  );
+  const deliveryFee = deliveryCalc.fee;
   const grandTotal = subtotal + deliveryFee;
 
   return (
@@ -173,12 +180,17 @@ export default function CartPage() {
                   </label>
                   <select
                     value={selectedAreaId}
-                    onChange={(e) => setSelectedAreaId(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedAreaId(e.target.value);
+                      if (typeof window !== 'undefined') {
+                        sessionStorage.setItem('fitbowl_selected_area', e.target.value);
+                      }
+                    }}
                     className="w-full px-4 py-2.5 rounded-xl border border-[#E6E2D6] bg-[#FAF6EC]/60 text-sm font-semibold text-[#173E26] focus:outline-none focus:border-[#226B3A]"
                   >
                     {INITIAL_DELIVERY_AREAS.map((area) => (
                       <option key={area.id} value={area.id}>
-                        {getLocalizedAreaName(area.name, lang)} (৳{area.delivery_fee} • ~{area.estimated_delivery_minutes}m)
+                        {getLocalizedAreaName(area.name, lang)} ({formatDeliveryFeeLabel(deliveryFee, lang)} • ~{area.estimated_delivery_minutes}m)
                       </option>
                     ))}
                   </select>
@@ -190,11 +202,19 @@ export default function CartPage() {
                     <span className="font-bold text-[#173E26]">৳{subtotal}</span>
                   </div>
 
-                  <div className="flex justify-between text-[#4E5A4F]">
+                  <div className="flex justify-between items-center text-[#4E5A4F]">
                     <span>
                       {t.cart.deliveryCharge} ({getLocalizedAreaName(selectedArea.name, lang)})
                     </span>
-                    <span className="font-bold text-[#173E26]">৳{deliveryFee}</span>
+                    <span
+                      className={
+                        deliveryCalc.isFree
+                          ? 'font-bold text-[#226B3A] bg-[#E5F0DC] px-2.5 py-0.5 rounded-full text-xs'
+                          : 'font-bold text-[#173E26]'
+                      }
+                    >
+                      {formatDeliveryFeeLabel(deliveryFee, lang)}
+                    </span>
                   </div>
 
                   <div className="border-t border-[#E6E2D6] pt-3 flex justify-between items-baseline font-black text-lg text-[#173E26]">

@@ -155,7 +155,9 @@ function OrderSuccessContent() {
               </div>
               <div className="flex justify-between text-[#4E5A4F]">
                 <span>{t.orderSuccess.deliveryCharge}</span>
-                <span className="font-bold text-[#173E26]">৳{order.delivery_fee}</span>
+                <span className="font-bold text-[#173E26]">
+                  {order.delivery_fee <= 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : `৳${order.delivery_fee}`}
+                </span>
               </div>
               <div className="border-t border-[#E6E2D6] pt-2 flex justify-between font-black text-base text-[#173E26]">
                 <span>{t.orderSuccess.totalDue}</span>

@@ -12,6 +12,7 @@ import {
   DEFAULT_NOTIFICATION_EMAIL,
 } from '@/lib/server/email';
 import { INITIAL_DELIVERY_AREAS } from '@/lib/constants/seed';
+import { calculateDeliveryFee } from '@/lib/delivery';
 import { OrderItem, OrderStatus } from '@/types/database';
 
 export const dynamic = 'force-dynamic';
@@ -123,7 +124,9 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const deliveryFee = deliveryArea.delivery_fee;
+    const settings = await serverGetSettings();
+    const deliveryCalc = calculateDeliveryFee(subtotal, settings.delivery_rules);
+    const deliveryFee = deliveryCalc.fee;
     const totalAmount = subtotal + deliveryFee;
 
     const created = await serverCreateOrder({
@@ -144,7 +147,6 @@ export async function POST(req: NextRequest) {
     // Send admin notification email (non-blocking if unconfigured)
     let emailNotification = null;
     try {
-      const settings = await serverGetSettings();
       if (settings.brand_info.email_notifications_enabled !== false) {
         const targetEmail =
           settings.brand_info.notification_email || DEFAULT_NOTIFICATION_EMAIL;

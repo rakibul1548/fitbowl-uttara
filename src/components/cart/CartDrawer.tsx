@@ -1,12 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedCartItemName, getLocalizedAddOnName } from '@/lib/i18n/translations';
+import { useStoreSettings } from '@/hooks/useStoreSettings';
+import { calculateDeliveryFee, formatDeliveryFeeLabel } from '@/lib/delivery';
 
 export default function CartDrawer() {
   const {
@@ -19,8 +21,18 @@ export default function CartDrawer() {
     totalItemsCount,
   } = useCart();
   const { lang, t } = useLanguage();
+  const { settings, refresh } = useStoreSettings();
+
+  useEffect(() => {
+    if (isCartOpen) {
+      refresh();
+    }
+  }, [isCartOpen, refresh]);
 
   if (!isCartOpen) return null;
+
+  const deliveryCalc = calculateDeliveryFee(subtotal, settings.delivery_rules);
+  const estTotal = subtotal + deliveryCalc.fee;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -147,13 +159,28 @@ export default function CartDrawer() {
                   <span>{t.cart.subtotal}</span>
                   <span className="font-bold text-[#173E26]">৳{subtotal}</span>
                 </div>
-                <div className="flex justify-between text-[#4E5A4F] text-xs">
+                <div className="flex justify-between items-center text-[#4E5A4F] text-xs">
                   <span>{t.cart.deliveryUttara}</span>
-                  <span className="text-[#226B3A] font-semibold">{t.cart.calcCheckout}</span>
+                  <span
+                    className={
+                      deliveryCalc.isFree
+                        ? 'text-[#226B3A] font-bold px-2.5 py-0.5 rounded-full bg-[#E5F0DC]'
+                        : 'text-[#173E26] font-bold'
+                    }
+                  >
+                    {formatDeliveryFeeLabel(deliveryCalc.fee, lang)}
+                  </span>
                 </div>
+                {!deliveryCalc.isFree && deliveryCalc.freeAbove > 0 && subtotal < deliveryCalc.freeAbove && (
+                  <p className="text-[11px] text-[#226B3A] bg-[#E5F0DC]/60 px-2.5 py-1 rounded-lg">
+                    {lang === 'bn'
+                      ? `৳${deliveryCalc.freeAbove}+ অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি!`
+                      : `Free delivery on orders ৳${deliveryCalc.freeAbove}+`}
+                  </p>
+                )}
                 <div className="border-t border-[#E6E2D6] pt-2 flex justify-between font-extrabold text-base text-[#173E26]">
                   <span>{t.cart.estTotal}</span>
-                  <span className="text-[#226B3A] text-lg">৳{subtotal}</span>
+                  <span className="text-[#226B3A] text-lg">৳{estTotal}</span>
                 </div>
               </div>
 

@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Settings, Save, Check, Phone, MapPin, Clock, ShieldCheck, Mail, Send, Bell, AlertCircle } from 'lucide-react';
+import { Settings, Save, Check, Phone, MapPin, Clock, ShieldCheck, Mail, Send, Bell, AlertCircle, Truck } from 'lucide-react';
 import { StoreSettings } from '@/types/database';
 import { getStoreSettings, updateStoreSettings } from '@/lib/supabase/service';
+import { isStoreDeliveryFree } from '@/lib/delivery';
 
 interface EmailProviderStatus {
   configured: boolean;
@@ -19,6 +20,7 @@ export default function AdminSettingsPage() {
   const [emailStatus, setEmailStatus] = useState<EmailProviderStatus | null>(null);
   const [sendingTest, setSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [lastPaidFee, setLastPaidFee] = useState<number>(60);
 
   useEffect(() => {
     async function load() {
@@ -27,12 +29,21 @@ export default function AdminSettingsPage() {
           getStoreSettings(),
           fetch('/api/test-email').then((r) => (r.ok ? r.json() : null)).catch(() => null),
         ]);
+        if (data.delivery_rules.default_fee > 0) {
+          setLastPaidFee(data.delivery_rules.default_fee);
+        }
         setSettings({
           ...data,
           brand_info: {
             ...data.brand_info,
             notification_email: data.brand_info.notification_email || 'rakibul122601@gmail.com',
             email_notifications_enabled: data.brand_info.email_notifications_enabled ?? true,
+          },
+          delivery_rules: {
+            ...data.delivery_rules,
+            is_free_delivery: Boolean(
+              data.delivery_rules.is_free_delivery || data.delivery_rules.default_fee <= 0
+            ),
           },
         });
         if (statusRes) {
@@ -359,30 +370,105 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Delivery Rules */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E4EAE1] shadow-xs space-y-4">
-          <h2 className="font-heading font-bold text-base text-[#303631] pb-2 border-b border-[#E4EAE1]">
-            Delivery Pricing Rules
-          </h2>
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E4EAE1] shadow-xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E4EAE1]">
+            <h2 className="font-heading font-bold text-base text-[#303631] flex items-center gap-2">
+              <Truck className="w-4 h-4 text-[#287A48]" />
+              Delivery Pricing Rules
+            </h2>
+            <span
+              className={`text-xs font-bold px-3 py-1 rounded-full border ${
+                isStoreDeliveryFree(settings.delivery_rules)
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-[#F6F8F5] text-[#287A48] border-[#E4EAE1]'
+              }`}
+            >
+              {isStoreDeliveryFree(settings.delivery_rules)
+                ? 'Storefront Shows: Free Delivery'
+                : `Storefront Shows: ৳${settings.delivery_rules.default_fee}`}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const restoredFee =
+                  settings.delivery_rules.default_fee > 0
+                    ? settings.delivery_rules.default_fee
+                    : lastPaidFee > 0
+                      ? lastPaidFee
+                      : 60;
+                setSettings({
+                  ...settings,
+                  delivery_rules: {
+                    ...settings.delivery_rules,
+                    is_free_delivery: false,
+                    default_fee: restoredFee,
+                  },
+                });
+              }}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                !isStoreDeliveryFree(settings.delivery_rules)
+                  ? 'bg-[#287A48] text-white border-[#287A48] shadow-xs'
+                  : 'bg-[#F6F8F5] text-[#303631] border-[#E4EAE1] hover:border-[#287A48]/40'
+              }`}
+            >
+              Set Delivery Charge (৳)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (settings.delivery_rules.default_fee > 0) {
+                  setLastPaidFee(settings.delivery_rules.default_fee);
+                }
+                setSettings({
+                  ...settings,
+                  delivery_rules: {
+                    ...settings.delivery_rules,
+                    is_free_delivery: true,
+                    default_fee: 0,
+                  },
+                });
+              }}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                isStoreDeliveryFree(settings.delivery_rules)
+                  ? 'bg-[#287A48] text-white border-[#287A48] shadow-xs'
+                  : 'bg-[#F6F8F5] text-[#303631] border-[#E4EAE1] hover:border-[#287A48]/40'
+              }`}
+            >
+              Free Delivery (৳0)
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
               <label className="block font-bold text-[#303631] uppercase tracking-wide mb-1">
-                Default Delivery Fee (৳)
+                Delivery Charge Amount (৳)
               </label>
               <input
                 type="number"
+                min={0}
                 value={settings.delivery_rules.default_fee}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const val = Math.max(0, Number(e.target.value) || 0);
+                  if (val > 0) {
+                    setLastPaidFee(val);
+                  }
                   setSettings({
                     ...settings,
                     delivery_rules: {
                       ...settings.delivery_rules,
-                      default_fee: Number(e.target.value),
+                      default_fee: val,
+                      is_free_delivery: val === 0,
                     },
-                  })
-                }
+                  });
+                }}
                 className="w-full px-4 py-2.5 rounded-xl border border-[#E4EAE1] font-bold text-sm text-[#287A48] focus:outline-none focus:border-[#287A48]"
               />
+              <p className="text-[11px] text-[#6B726C] mt-1">
+                Set 0 to show Free delivery, or any amount (e.g. 50, 60).
+              </p>
             </div>
 
             <div>
@@ -391,18 +477,22 @@ export default function AdminSettingsPage() {
               </label>
               <input
                 type="number"
+                min={0}
                 value={settings.delivery_rules.free_delivery_above}
                 onChange={(e) =>
                   setSettings({
                     ...settings,
                     delivery_rules: {
                       ...settings.delivery_rules,
-                      free_delivery_above: Number(e.target.value),
+                      free_delivery_above: Math.max(0, Number(e.target.value) || 0),
                     },
                   })
                 }
                 className="w-full px-4 py-2.5 rounded-xl border border-[#E4EAE1] font-bold text-sm text-[#287A48] focus:outline-none focus:border-[#287A48]"
               />
+              <p className="text-[11px] text-[#6B726C] mt-1">
+                Set 0 to always charge the delivery fee above.
+              </p>
             </div>
 
             <div>
@@ -424,6 +514,22 @@ export default function AdminSettingsPage() {
                 className="w-full px-4 py-2.5 rounded-xl border border-[#E4EAE1] text-sm text-[#303631] focus:outline-none focus:border-[#287A48]"
               />
             </div>
+          </div>
+
+          <div className="bg-[#F6F8F5] border border-[#E4EAE1] rounded-2xl px-4 py-3 text-xs text-[#303631]">
+            {isStoreDeliveryFree(settings.delivery_rules) ? (
+              <span>
+                Customers will see <strong>Free</strong> (ফ্রি) in Cart &amp; Checkout and ৳0 will be added to orders.
+              </span>
+            ) : (
+              <span>
+                Customers will see <strong>৳{settings.delivery_rules.default_fee}</strong> in Cart &amp; Checkout and{' '}
+                <strong>৳{settings.delivery_rules.default_fee}</strong> will be added to their total
+                {settings.delivery_rules.free_delivery_above > 0
+                  ? ` (becomes Free for orders ৳${settings.delivery_rules.free_delivery_above}+).`
+                  : '.'}
+              </span>
+            )}
           </div>
         </div>
 

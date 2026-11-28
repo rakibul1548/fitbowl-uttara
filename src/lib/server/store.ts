@@ -362,7 +362,8 @@ export async function serverGetSettings(): Promise<StoreSettings> {
 
 export async function serverUpdateSettings(settings: StoreSettings): Promise<StoreSettings> {
   const db = await readDb();
-  db.settings = settings;
+  const normalized = normalizeSettings(settings);
+  db.settings = normalized;
   await writeDb(db);
-  return settings;
+  return normalized;
 }

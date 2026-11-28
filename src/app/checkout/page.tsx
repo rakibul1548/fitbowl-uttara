@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -18,6 +18,8 @@ import {
   getLocalizedAreaName,
 } from '@/lib/i18n/translations';
 import { INITIAL_DELIVERY_AREAS, saveOrderToLocalCache } from '@/lib/supabase/service';
+import { useStoreSettings } from '@/hooks/useStoreSettings';
+import { calculateDeliveryFee, formatDeliveryFeeLabel } from '@/lib/delivery';
 import {
   ShieldCheck,
   ShoppingBag,
@@ -48,6 +50,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
   const { lang, t } = useLanguage();
+  const { settings } = useStoreSettings();
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -55,6 +58,7 @@ export default function CheckoutPage() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
@@ -67,10 +71,23 @@ export default function CheckoutPage() {
     },
   });
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedArea = sessionStorage.getItem('fitbowl_selected_area');
+      if (savedArea && INITIAL_DELIVERY_AREAS.some((a) => a.id === savedArea)) {
+        setValue('deliveryAreaId', savedArea);
+      }
+    }
+  }, [setValue]);
+
   const selectedAreaId = watch('deliveryAreaId');
   const selectedArea =
     INITIAL_DELIVERY_AREAS.find((a) => a.id === selectedAreaId) || INITIAL_DELIVERY_AREAS[1];
-  const deliveryFee = items.length > 0 ? selectedArea.delivery_fee : 0;
+  const deliveryCalc = calculateDeliveryFee(
+    items.length > 0 ? subtotal : 0,
+    settings.delivery_rules
+  );
+  const deliveryFee = deliveryCalc.fee;
   const grandTotal = subtotal + deliveryFee;
 
   const onSubmit = async (data: CheckoutFormValues) => {
@@ -247,7 +264,7 @@ export default function CheckoutPage() {
                     >
                       {INITIAL_DELIVERY_AREAS.map((area) => (
                         <option key={area.id} value={area.id}>
-                          {getLocalizedAreaName(area.name, lang)} — {t.checkout.deliveryFeeLabel} ৳{area.delivery_fee} (~{area.estimated_delivery_minutes}m)
+                          {getLocalizedAreaName(area.name, lang)} — {t.checkout.deliveryFeeLabel} {formatDeliveryFeeLabel(deliveryFee, lang)} (~{area.estimated_delivery_minutes}m)
                         </option>
                       ))}
                     </select>
@@ -359,11 +376,19 @@ export default function CheckoutPage() {
                     <span className="font-bold text-[#173E26]">৳{subtotal}</span>
                   </div>
 
-                  <div className="flex justify-between text-[#4E5A4F]">
+                  <div className="flex justify-between items-center text-[#4E5A4F]">
                     <span>
                       {t.checkout.deliveryLabel} ({getLocalizedAreaName(selectedArea.name, lang)})
                     </span>
-                    <span className="font-bold text-[#173E26]">৳{deliveryFee}</span>
+                    <span
+                      className={
+                        deliveryCalc.isFree
+                          ? 'font-bold text-[#226B3A] bg-[#E5F0DC] px-2.5 py-0.5 rounded-full text-xs'
+                          : 'font-bold text-[#173E26]'
+                      }
+                    >
+                      {formatDeliveryFeeLabel(deliveryFee, lang)}
+                    </span>
                   </div>
 
                   <div className="border-t border-[#E6E2D6] pt-3 flex justify-between items-baseline font-black text-lg text-[#173E26]">

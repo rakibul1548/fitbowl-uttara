@@ -109,7 +109,7 @@ function buildOrderEmailHtml(order: Order): string {
           </div>
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
             <span style="color:#4E5A4F;">Delivery Fee:</span>
-            <strong>৳${order.delivery_fee}</strong>
+            <strong>${order.delivery_fee <= 0 ? 'Free' : `৳${order.delivery_fee}`}</strong>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:18px;color:#226B3A;font-weight:bold;">
             <span>Total Due (${escapeHtml(order.payment_method)}):</span>
@@ -227,7 +227,8 @@ export async function sendOrderNotificationEmail(
     )
     .join('\n');
 
-  const text = `New Order #${order.order_number} at FITBOWL – UTTARA\n\nCustomer: ${order.customer_name}\nPhone: ${order.customer_phone}\nArea: ${order.delivery_area}\nAddress: ${order.delivery_address}\n\nItems:\n${itemsText}\n\nSubtotal: ৳${order.subtotal}\nDelivery Fee: ৳${order.delivery_fee}\nTotal Due (COD): ৳${order.total_amount}\n\nManage order: https://fitbowl-uttara.vercel.app/admin/orders`;
+  const deliveryLabel = order.delivery_fee <= 0 ? 'Free' : `৳${order.delivery_fee}`;
+  const text = `New Order #${order.order_number} at FITBOWL – UTTARA\n\nCustomer: ${order.customer_name}\nPhone: ${order.customer_phone}\nArea: ${order.delivery_area}\nAddress: ${order.delivery_address}\n\nItems:\n${itemsText}\n\nSubtotal: ৳${order.subtotal}\nDelivery Fee: ${deliveryLabel}\nTotal Due (COD): ৳${order.total_amount}\n\nManage order: https://fitbowl-uttara.vercel.app/admin/orders`;
 
   const html = buildOrderEmailHtml(order);
   return deliverEmail(to, subject, html, text);

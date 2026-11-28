@@ -141,6 +141,7 @@ export interface StoreSettings {
   };
   delivery_rules: {
     default_fee: number;
+    is_free_delivery?: boolean;
     free_delivery_above: number;
     min_order_amount: number;
     service_area: string;
