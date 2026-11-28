@@ -59,7 +59,7 @@ export default function Footer() {
 
             <div className="flex items-center space-x-2.5 pt-1">
               <a
-                href={info?.facebook || 'https://facebook.com/fitbowl.uttara'}
+                href={info?.facebook || 'https://www.facebook.com/profile.php?id=61597017623965'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-8 h-8 rounded-full bg-white text-[#173E26] hover:bg-[#A3CF45] transition-colors flex items-center justify-center"

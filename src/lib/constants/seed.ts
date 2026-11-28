@@ -169,7 +169,7 @@ export const INITIAL_SETTINGS: StoreSettings = {
     email_notifications_enabled: true,
     address: 'Sector 11, Uttara, Dhaka 1230, Bangladesh',
     instagram: 'https://instagram.com/fitbowl.uttara',
-    facebook: 'https://facebook.com/fitbowl.uttara',
+    facebook: 'https://www.facebook.com/profile.php?id=61597017623965',
     opening_hours: '8:00 AM – 10:00 PM Daily',
   },
   delivery_rules: {
@@ -192,11 +192,17 @@ export function normalizeSettings(settings?: Partial<StoreSettings> | null): Sto
   const defaultFee = Number.isFinite(rawDefaultFee) && rawDefaultFee >= 0 ? rawDefaultFee : 60;
   const freeDeliveryAbove =
     Number.isFinite(rawFreeAbove) && rawFreeAbove >= 0 ? rawFreeAbove : 0;
+  const savedFacebook = settings?.brand_info?.facebook;
+  const resolvedFacebook =
+    !savedFacebook || savedFacebook === 'https://facebook.com/fitbowl.uttara'
+      ? INITIAL_SETTINGS.brand_info.facebook
+      : savedFacebook;
 
   return {
     brand_info: {
       ...INITIAL_SETTINGS.brand_info,
       ...(settings?.brand_info || {}),
+      facebook: resolvedFacebook,
       notification_email:
         settings?.brand_info?.notification_email || INITIAL_SETTINGS.brand_info.notification_email,
       email_notifications_enabled:
