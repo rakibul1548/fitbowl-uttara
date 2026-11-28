@@ -358,6 +358,27 @@ export async function serverUpdateOrderStatus(
   return updatedOrder;
 }
 
+export async function serverDeleteOrder(orderId: string): Promise<boolean> {
+  const sb = getSupabaseAdmin();
+  if (sb) {
+    try {
+      await sb.from('order_items').delete().eq('order_id', orderId);
+      await sb.from('orders').delete().eq('id', orderId);
+    } catch (e) {
+      console.warn('Supabase delete order fallback:', e);
+    }
+  }
+
+  const db = await readDb();
+  const before = db.orders.length;
+  db.orders = db.orders.filter((o) => o.id !== orderId && o.order_number !== orderId);
+  if (db.orders.length === before) {
+    return false;
+  }
+  await writeDb(db);
+  return true;
+}
+
 export async function serverGetCustomers(): Promise<Customer[]> {
   const db = await readDb();
   return db.customers;

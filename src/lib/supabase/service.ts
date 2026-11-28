@@ -157,39 +157,25 @@ export async function deleteProduct(productId: string): Promise<boolean> {
 }
 
 export async function getOrders(): Promise<Order[]> {
-  let serverOrders: Order[] = [];
   try {
     const res = await fetch('/api/orders', { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
       if (data.success && Array.isArray(data.orders)) {
-        serverOrders = data.orders;
+        const sorted = [...data.orders].sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+        setStored(STORAGE_KEYS.ORDERS, sorted);
+        return sorted;
       }
     }
   } catch (e) {
     console.warn('API fetch orders failed:', e);
   }
 
-  const localOrders = getStored<Order[]>(STORAGE_KEYS.ORDERS, []);
-  const byNumber = new Map<string, Order>();
-
-  // Server orders take precedence for authoritative status
-  for (const ord of localOrders) {
-    byNumber.set(ord.order_number, ord);
-  }
-  for (const ord of serverOrders) {
-    byNumber.set(ord.order_number, ord);
-  }
-
-  const merged = Array.from(byNumber.values()).sort(
+  return getStored<Order[]>(STORAGE_KEYS.ORDERS, []).sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
-
-  if (merged.length > 0) {
-    setStored(STORAGE_KEYS.ORDERS, merged);
-  }
-
-  return merged;
 }
 
 export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<boolean> {
@@ -209,6 +195,25 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus): P
   );
   setStored(STORAGE_KEYS.ORDERS, updated);
   return true;
+}
+
+export async function deleteOrder(orderId: string): Promise<boolean> {
+  let ok = false;
+  try {
+    const res = await fetch(`/api/orders?id=${encodeURIComponent(orderId)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      ok = true;
+    }
+  } catch (e) {
+    console.warn('API delete order error:', e);
+  }
+
+  const orders = getStored<Order[]>(STORAGE_KEYS.ORDERS, []);
+  const filtered = orders.filter((o) => o.id !== orderId && o.order_number !== orderId);
+  setStored(STORAGE_KEYS.ORDERS, filtered);
+  return ok;
 }
 
 export async function getCustomers(): Promise<Customer[]> {

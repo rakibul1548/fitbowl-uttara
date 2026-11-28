@@ -12,10 +12,11 @@ import {
   Users, 
   Phone, 
   MapPin, 
-  Sparkles 
+  Sparkles,
+  Trash2
 } from 'lucide-react';
 import { Order, OrderStatus } from '@/types/database';
-import { getOrders, updateOrderStatus, getProducts } from '@/lib/supabase/service';
+import { getOrders, updateOrderStatus, deleteOrder, getProducts } from '@/lib/supabase/service';
 
 export default function AdminOverviewPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -43,6 +44,13 @@ export default function AdminOverviewPage() {
 
   const handleStatusChange = async (orderId: string, status: OrderStatus) => {
     await updateOrderStatus(orderId, status);
+    loadData();
+  };
+
+  const handleDeleteOrder = async (order: Order) => {
+    if (!confirm(`Delete order #${order.order_number} (${order.customer_name})?`)) return;
+    await deleteOrder(order.id);
+    setOrders((prev) => prev.filter((o) => o.id !== order.id));
     loadData();
   };
 
@@ -230,18 +238,28 @@ export default function AdminOverviewPage() {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <select
-                        value={order.status}
-                        onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
-                        className="text-xs bg-white border border-[#E4EAE1] rounded-lg px-2 py-1 font-semibold text-[#303631] focus:outline-none focus:border-[#287A48]"
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Confirmed">Confirmed</option>
-                        <option value="Preparing">Preparing</option>
-                        <option value="Out for Delivery">Out for Delivery</option>
-                        <option value="Delivered">Delivered</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <select
+                          value={order.status}
+                          onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                          className="text-xs bg-white border border-[#E4EAE1] rounded-lg px-2 py-1 font-semibold text-[#303631] focus:outline-none focus:border-[#287A48]"
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="Preparing">Preparing</option>
+                          <option value="Out for Delivery">Out for Delivery</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <button
+                          onClick={() => handleDeleteOrder(order)}
+                          className="p-1.5 bg-red-50 hover:bg-red-600 hover:text-white rounded-lg text-red-600 transition-colors cursor-pointer"
+                          title="Delete Order"
+                          aria-label={`Delete order #${order.order_number}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

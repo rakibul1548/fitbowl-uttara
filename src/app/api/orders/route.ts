@@ -4,6 +4,7 @@ import {
   serverGetOrders,
   serverCreateOrder,
   serverUpdateOrderStatus,
+  serverDeleteOrder,
   serverGetProducts,
   serverGetSettings,
 } from '@/lib/server/store';
@@ -201,6 +202,31 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json(
       { error: err.message || 'Failed to update order status' },
       { status: 400 }
+    );
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    let orderId = searchParams.get('id');
+    if (!orderId) {
+      const body = await req.json().catch(() => null);
+      orderId = body?.orderId || null;
+    }
+    if (!orderId) {
+      return NextResponse.json({ error: 'Order ID is required' }, { status: 400 });
+    }
+    const deleted = await serverDeleteOrder(orderId);
+    if (!deleted) {
+      return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    }
+    return NextResponse.json({ success: true });
+  } catch (err: any) {
+    console.error('DELETE /api/orders error:', err);
+    return NextResponse.json(
+      { error: err.message || 'Failed to delete order' },
+      { status: 500 }
     );
   }
 }

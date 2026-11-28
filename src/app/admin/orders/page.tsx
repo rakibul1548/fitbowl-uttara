@@ -12,10 +12,11 @@ import {
   Eye, 
   X, 
   MessageCircle,
-  AlertCircle
+  AlertCircle,
+  Trash2
 } from 'lucide-react';
 import { Order, OrderStatus } from '@/types/database';
-import { getOrders, updateOrderStatus } from '@/lib/supabase/service';
+import { getOrders, updateOrderStatus, deleteOrder } from '@/lib/supabase/service';
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -46,6 +47,16 @@ export default function AdminOrdersPage() {
     if (selectedOrder && selectedOrder.id === orderId) {
       setSelectedOrder({ ...selectedOrder, status: newStatus });
     }
+    loadOrders();
+  };
+
+  const handleDeleteOrder = async (order: Order) => {
+    if (!confirm(`Delete order #${order.order_number} (${order.customer_name})?`)) return;
+    await deleteOrder(order.id);
+    if (selectedOrder?.id === order.id) {
+      setSelectedOrder(null);
+    }
+    setOrders((prev) => prev.filter((o) => o.id !== order.id));
     loadOrders();
   };
 
@@ -187,13 +198,23 @@ export default function AdminOrdersPage() {
                       </select>
                     </td>
                     <td className="py-4 px-4 text-right">
-                      <button
-                        onClick={() => setSelectedOrder(ord)}
-                        className="p-2 bg-[#F1F5EF] hover:bg-[#287A48] hover:text-white rounded-xl text-[#287A48] transition-colors cursor-pointer"
-                        title="View Full Details"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => setSelectedOrder(ord)}
+                          className="p-2 bg-[#F1F5EF] hover:bg-[#287A48] hover:text-white rounded-xl text-[#287A48] transition-colors cursor-pointer"
+                          title="View Full Details"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteOrder(ord)}
+                          className="p-2 bg-red-50 hover:bg-red-600 hover:text-white rounded-xl text-red-600 transition-colors cursor-pointer"
+                          title="Delete Order"
+                          aria-label={`Delete order #${ord.order_number}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -306,10 +327,17 @@ export default function AdminOrdersPage() {
               </select>
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div className="flex items-center justify-between pt-2">
+              <button
+                onClick={() => handleDeleteOrder(selectedOrder)}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-red-50 text-red-600 hover:bg-red-600 hover:text-white font-bold text-xs transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Order</span>
+              </button>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="px-6 py-2 rounded-full bg-[#F1F5EF] text-[#303631] font-bold text-xs hover:bg-[#E4EAE1]"
+                className="px-6 py-2 rounded-full bg-[#F1F5EF] text-[#303631] font-bold text-xs hover:bg-[#E4EAE1] cursor-pointer"
               >
                 Close
               </button>
