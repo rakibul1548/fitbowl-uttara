@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { 
   TrendingUp, 
@@ -22,12 +22,25 @@ export default function AdminOverviewPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [productsCount, setProductsCount] = useState(4);
   const [loading, setLoading] = useState(true);
+  const inFlightUpdatesRef = useRef(0);
+  const lastMutationAtRef = useRef(0);
 
-  const loadData = async () => {
+  const loadData = async (includeProducts = false) => {
+    if (inFlightUpdatesRef.current > 0) return;
+    const startedAt = Date.now();
     try {
-      const [ordList, prodList] = await Promise.all([getOrders(), getProducts()]);
-      setOrders(ordList);
-      setProductsCount(prodList.length);
+      if (includeProducts) {
+        const [ordList, prodList] = await Promise.all([getOrders(), getProducts()]);
+        if (inFlightUpdatesRef.current === 0 && lastMutationAtRef.current <= startedAt) {
+          setOrders(ordList);
+        }
+        setProductsCount(prodList.length);
+      } else {
+        const ordList = await getOrders();
+        if (inFlightUpdatesRef.current === 0 && lastMutationAtRef.current <= startedAt) {
+          setOrders(ordList);
+        }
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -36,22 +49,46 @@ export default function AdminOverviewPage() {
   };
 
   useEffect(() => {
-    loadData();
+    loadData(true);
     // Refresh every 10 seconds to catch new incoming customer orders automatically
-    const interval = setInterval(loadData, 10000);
+    const interval = setInterval(() => loadData(false), 10000);
     return () => clearInterval(interval);
   }, []);
 
   const handleStatusChange = async (orderId: string, status: OrderStatus) => {
-    await updateOrderStatus(orderId, status);
-    loadData();
+    const previousOrders = orders;
+    inFlightUpdatesRef.current += 1;
+    lastMutationAtRef.current = Date.now();
+
+    // Update UI immediately without waiting for network roundtrip
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId ? { ...o, status, updated_at: new Date().toISOString() } : o
+      )
+    );
+
+    try {
+      const ok = await updateOrderStatus(orderId, status);
+      if (!ok) {
+        setOrders(previousOrders);
+      }
+    } finally {
+      inFlightUpdatesRef.current = Math.max(0, inFlightUpdatesRef.current - 1);
+      lastMutationAtRef.current = Date.now();
+    }
   };
 
   const handleDeleteOrder = async (order: Order) => {
     if (!confirm(`Delete order #${order.order_number} (${order.customer_name})?`)) return;
-    await deleteOrder(order.id);
+    inFlightUpdatesRef.current += 1;
+    lastMutationAtRef.current = Date.now();
     setOrders((prev) => prev.filter((o) => o.id !== order.id));
-    loadData();
+    try {
+      await deleteOrder(order.id);
+    } finally {
+      inFlightUpdatesRef.current = Math.max(0, inFlightUpdatesRef.current - 1);
+      lastMutationAtRef.current = Date.now();
+    }
   };
 
   const totalRevenue = orders.reduce((sum, o) => (o.status !== 'Cancelled' ? sum + Number(o.total_amount) : sum), 0);

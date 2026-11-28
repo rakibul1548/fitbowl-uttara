@@ -179,22 +179,33 @@ export async function getOrders(): Promise<Order[]> {
 }
 
 export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<boolean> {
+  const orders = getStored<Order[]>(STORAGE_KEYS.ORDERS, []);
+  const optimistic = orders.map((o) =>
+    o.id === orderId ? { ...o, status, updated_at: new Date().toISOString() } : o
+  );
+  setStored(STORAGE_KEYS.ORDERS, optimistic);
+
   try {
-    await fetch('/api/orders', {
+    const res = await fetch('/api/orders', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId, status }),
     });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && data.order) {
+        const synced = getStored<Order[]>(STORAGE_KEYS.ORDERS, []).map((o) =>
+          o.id === orderId ? data.order : o
+        );
+        setStored(STORAGE_KEYS.ORDERS, synced);
+        return true;
+      }
+    }
+    return res.ok;
   } catch (e) {
     console.warn('API update order status error:', e);
+    return false;
   }
-
-  const orders = getStored<Order[]>(STORAGE_KEYS.ORDERS, []);
-  const updated = orders.map((o) =>
-    o.id === orderId ? { ...o, status, updated_at: new Date().toISOString() } : o
-  );
-  setStored(STORAGE_KEYS.ORDERS, updated);
-  return true;
 }
 
 export async function deleteOrder(orderId: string): Promise<boolean> {

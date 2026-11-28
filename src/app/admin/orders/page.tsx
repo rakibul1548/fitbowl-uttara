@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   ShoppingBag, 
   Search, 
@@ -24,11 +24,17 @@ export default function AdminOrdersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const inFlightUpdatesRef = useRef(0);
+  const lastMutationAtRef = useRef(0);
 
   const loadOrders = async () => {
+    if (inFlightUpdatesRef.current > 0) return;
+    const startedAt = Date.now();
     try {
       const data = await getOrders();
-      setOrders(data);
+      if (inFlightUpdatesRef.current === 0 && lastMutationAtRef.current <= startedAt) {
+        setOrders(data);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -43,21 +49,43 @@ export default function AdminOrdersPage() {
   }, []);
 
   const handleStatusUpdate = async (orderId: string, newStatus: OrderStatus) => {
-    await updateOrderStatus(orderId, newStatus);
-    if (selectedOrder && selectedOrder.id === orderId) {
-      setSelectedOrder({ ...selectedOrder, status: newStatus });
+    const previousOrders = orders;
+    inFlightUpdatesRef.current += 1;
+    lastMutationAtRef.current = Date.now();
+
+    // Update UI immediately for instant responsiveness
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId ? { ...o, status: newStatus, updated_at: new Date().toISOString() } : o
+      )
+    );
+    setSelectedOrder((prev) => (prev && prev.id === orderId ? { ...prev, status: newStatus } : prev));
+
+    try {
+      const ok = await updateOrderStatus(orderId, newStatus);
+      if (!ok) {
+        setOrders(previousOrders);
+      }
+    } finally {
+      inFlightUpdatesRef.current = Math.max(0, inFlightUpdatesRef.current - 1);
+      lastMutationAtRef.current = Date.now();
     }
-    loadOrders();
   };
 
   const handleDeleteOrder = async (order: Order) => {
     if (!confirm(`Delete order #${order.order_number} (${order.customer_name})?`)) return;
-    await deleteOrder(order.id);
+    inFlightUpdatesRef.current += 1;
+    lastMutationAtRef.current = Date.now();
     if (selectedOrder?.id === order.id) {
       setSelectedOrder(null);
     }
     setOrders((prev) => prev.filter((o) => o.id !== order.id));
-    loadOrders();
+    try {
+      await deleteOrder(order.id);
+    } finally {
+      inFlightUpdatesRef.current = Math.max(0, inFlightUpdatesRef.current - 1);
+      lastMutationAtRef.current = Date.now();
+    }
   };
 
   const statuses = ['All', 'Pending', 'Confirmed', 'Preparing', 'Out for Delivery', 'Delivered', 'Cancelled'];
