@@ -41,7 +41,7 @@ export default function CtaBannerSection() {
             <div className="relative w-40 h-28 sm:w-48 sm:h-32 rounded-2xl overflow-hidden border-2 border-white/25 shadow-lg shrink-0">
               <Image
                 src="/images/food/chickpea-salad.jpg"
-                alt="Fresh Chickpea Power Salad"
+                alt="Fresh Chickpea Protein Bowl"
                 fill
                 className="object-cover"
               />

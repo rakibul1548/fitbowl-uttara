@@ -75,8 +75,8 @@ export default function ReviewsAndSocialSection() {
   };
 
   const instaImages = [
-    { src: '/images/food/chickpea-salad.jpg', alt: 'Chickpea Power Salad' },
-    { src: '/images/food/protein-balls.jpg', alt: 'Protein Energy Balls' },
+    { src: '/images/food/chickpea-salad.jpg', alt: 'Chickpea Protein Bowl' },
+    { src: '/images/food/protein-balls.jpg', alt: 'Fit Energy Ball' },
     { src: '/images/food/chia-seed-bowl.jpg', alt: 'Chia Seed Fruit Bowl' },
     { src: '/images/food/dates-muesli-bowl.jpg', alt: 'Dates Power Muesli Bowl' },
   ];

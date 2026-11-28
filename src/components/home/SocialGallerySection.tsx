@@ -20,8 +20,8 @@ export default function SocialGallerySection() {
   const images = [
     { src: '/images/food/chia-seed-bowl.jpg', alt: 'FITBOWL Chia Seed Fruit Bowl' },
     { src: '/images/food/dates-muesli-bowl.jpg', alt: 'FITBOWL Dates Power Muesli Bowl' },
-    { src: '/images/food/protein-balls.jpg', alt: 'FITBOWL Protein Energy Balls' },
-    { src: '/images/food/chickpea-salad.jpg', alt: 'FITBOWL Chickpea Power Salad' },
+    { src: '/images/food/protein-balls.jpg', alt: 'FITBOWL Fit Energy Ball' },
+    { src: '/images/food/chickpea-salad.jpg', alt: 'FITBOWL Chickpea Protein Bowl' },
   ];
 
   return (

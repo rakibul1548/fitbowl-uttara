@@ -38,21 +38,21 @@ export default function AboutSection() {
                 />
               </div>
 
-              {/* Top Right: Protein Energy Balls */}
+              {/* Top Right: Fit Energy Ball */}
               <div className="col-span-6 relative h-44 sm:h-52 rounded-2xl overflow-hidden shadow-sm border-2 border-white">
                 <Image
                   src="/images/food/protein-balls.jpg"
-                  alt="Protein Energy Balls"
+                  alt="Fit Energy Ball"
                   fill
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
               </div>
 
-              {/* Bottom Left: Chickpea Power Salad */}
+              {/* Bottom Left: Chickpea Protein Bowl */}
               <div className="col-span-6 relative h-44 sm:h-52 rounded-2xl overflow-hidden shadow-sm border-2 border-white">
                 <Image
                   src="/images/food/chickpea-salad.jpg"
-                  alt="Chickpea Power Salad"
+                  alt="Chickpea Protein Bowl"
                   fill
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />

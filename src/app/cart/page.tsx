@@ -53,7 +53,7 @@ export default function CartPage() {
                 Your cart is currently empty
               </h2>
               <p className="text-sm text-[#6B726C] mb-6">
-                Discover our signature Chia Seed Fruit Bowls, Dates Power Muesli, and fresh Protein Energy Balls.
+                Discover our signature Chia Seed Fruit Bowl, Dates Power Muesli Bowl, Fit Energy Ball, and Chickpea Protein Bowl.
               </p>
               <Link
                 href="/menu"

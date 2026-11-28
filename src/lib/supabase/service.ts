@@ -3,6 +3,7 @@ import {
   INITIAL_PRODUCTS,
   INITIAL_SETTINGS,
   INITIAL_DELIVERY_AREAS,
+  normalizeProductNames,
 } from '@/lib/constants/seed';
 
 export { INITIAL_PRODUCTS, INITIAL_SETTINGS, INITIAL_DELIVERY_AREAS };
@@ -50,19 +51,25 @@ export async function getProducts(): Promise<Product[]> {
     if (res.ok) {
       const data = await res.json();
       if (data.success && Array.isArray(data.products)) {
-        setStored(STORAGE_KEYS.PRODUCTS, data.products);
-        return data.products;
+        const normalized = normalizeProductNames(data.products);
+        setStored(STORAGE_KEYS.PRODUCTS, normalized);
+        return normalized;
       }
     }
   } catch (e) {
     console.warn('API fetch products failed, falling back to local cache:', e);
   }
-  return getStored<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+  return normalizeProductNames(getStored<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS));
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const products = await getProducts();
-  return products.find((p) => p.slug === slug) || null;
+  const aliasMap: Record<string, string> = {
+    'protein-energy-balls': 'fit-energy-ball',
+    'chickpea-power-salad': 'chickpea-protein-bowl',
+  };
+  const targetSlug = aliasMap[slug] || slug;
+  return products.find((p) => p.slug === targetSlug) || null;
 }
 
 export async function updateProduct(product: Product): Promise<Product> {

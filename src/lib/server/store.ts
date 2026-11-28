@@ -15,6 +15,7 @@ import {
   INITIAL_SETTINGS,
   INITIAL_CUSTOMERS,
   INITIAL_REVIEWS,
+  normalizeProductNames,
 } from '@/lib/constants/seed';
 
 interface FitbowlDatabase {
@@ -66,7 +67,7 @@ async function readDb(): Promise<FitbowlDatabase> {
         const text = await new Response(res.stream).text();
         const parsed = JSON.parse(text) as Partial<FitbowlDatabase>;
         return {
-          products: parsed.products?.length ? parsed.products : cloneDefault().products,
+          products: parsed.products?.length ? normalizeProductNames(parsed.products) : cloneDefault().products,
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
           customers: Array.isArray(parsed.customers) ? parsed.customers : [],
           reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
@@ -87,7 +88,7 @@ async function readDb(): Promise<FitbowlDatabase> {
       const text = fs.readFileSync(LOCAL_DB_FILE, 'utf-8');
       const parsed = JSON.parse(text) as Partial<FitbowlDatabase>;
       const merged: FitbowlDatabase = {
-        products: parsed.products?.length ? parsed.products : cloneDefault().products,
+        products: parsed.products?.length ? normalizeProductNames(parsed.products) : cloneDefault().products,
         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
         customers: Array.isArray(parsed.customers) ? parsed.customers : [],
         reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],

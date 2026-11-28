@@ -33,7 +33,7 @@ export default function MenuPage() {
     { id: 'all', name: 'All Wholesome Items' },
     { id: 'bowls', name: 'Superfood Bowls' },
     { id: 'snacks', name: 'Protein Snacks' },
-    { id: 'salads', name: 'Power Salads' },
+    { id: 'salads', name: 'Protein Bowls' },
   ];
 
   const filtered = products.filter((p) => {
@@ -43,9 +43,9 @@ export default function MenuPage() {
       p.ingredients.some((ing) => ing.toLowerCase().includes(searchTerm.toLowerCase()));
 
     if (selectedCategory === 'all') return matchesSearch;
-    if (selectedCategory === 'bowls') return matchesSearch && p.slug.includes('bowl');
-    if (selectedCategory === 'snacks') return matchesSearch && p.slug.includes('balls');
-    if (selectedCategory === 'salads') return matchesSearch && p.slug.includes('salad');
+    if (selectedCategory === 'bowls') return matchesSearch && (p.id === 'prod-001' || p.id === 'prod-002');
+    if (selectedCategory === 'snacks') return matchesSearch && (p.id === 'prod-003' || p.slug.includes('ball'));
+    if (selectedCategory === 'salads') return matchesSearch && (p.id === 'prod-004' || p.slug.includes('chickpea'));
     return matchesSearch;
   });
 

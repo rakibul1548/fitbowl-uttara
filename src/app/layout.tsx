@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://fitbowl-uttara.com'),
   title: "FITBOWL – UTTARA | Eat Clean. Stay Fit. Premium Healthy Food",
   description:
-    "Fresh, nutritious, and delicious wholesome bowls and snacks in Uttara, Dhaka. Order Chia Seed Fruit Bowls, Dates Power Muesli, Protein Energy Balls, and Chickpea Salads delivered fresh to your door.",
+    "Fresh, nutritious, and delicious wholesome bowls and snacks in Uttara, Dhaka. Order Chia Seed Fruit Bowl, Dates Power Muesli Bowl, Fit Energy Ball, and Chickpea Protein Bowl delivered fresh to your door.",
   keywords: [
     "Fitbowl Uttara",
     "Healthy food Uttara",

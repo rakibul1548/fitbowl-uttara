@@ -61,8 +61,8 @@ export const INITIAL_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-003',
-    name: 'Protein Energy Balls',
-    slug: 'protein-energy-balls',
+    name: 'Fit Energy Ball',
+    slug: 'fit-energy-ball',
     short_description: 'Almonds, Peanuts, Walnuts, Dates, Honey, Flax Seeds, Chia Seeds, Oats.',
     full_description:
       'Handmade guilt-free protein power truffles. Made strictly with pure ground almonds, roasted peanuts, walnut hearts, Medjool dates, pure wildflower honey, golden flax seeds, whole chia seeds, and fine rolled oats. Box of 4 delicious bites.',
@@ -83,12 +83,12 @@ export const INITIAL_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-004',
-    name: 'Chickpea Power Salad',
-    slug: 'chickpea-power-salad',
+    name: 'Chickpea Protein Bowl',
+    slug: 'chickpea-protein-bowl',
     short_description:
       'Boiled Chickpeas, Cucumber, Tomato, Onion, Green Chilli, Eggs, Cilantro, Sour Yogurt, Chutney, Chaat Masala, Salt, Pepper, Chilli Flakes.',
     full_description:
-      'A vibrant, savory, high-protein powerhouse salad bowl. Perfectly tender organic chickpeas tossed with diced Persian cucumbers, ripe red tomatoes, red onions, chopped green chillies, farm-fresh boiled eggs, fresh cilantro, seasoned with chaat masala, pepper, and chili flakes, completed with probiotic sour yogurt and house tamarind-mint chutney.',
+      'A vibrant, savory, high-protein powerhouse bowl. Perfectly tender organic chickpeas tossed with diced Persian cucumbers, ripe red tomatoes, red onions, chopped green chillies, farm-fresh boiled eggs, fresh cilantro, seasoned with chaat masala, pepper, and chili flakes, completed with probiotic sour yogurt and house tamarind-mint chutney.',
     price: 320,
     image_url: '/images/food/chickpea-salad.jpg',
     ingredients: [
@@ -110,6 +110,18 @@ export const INITIAL_PRODUCTS: Product[] = [
     is_featured: true,
   },
 ];
+
+export function normalizeProductNames(products: Product[]): Product[] {
+  return products.map((p) => {
+    if (p.id === 'prod-003' || p.slug === 'protein-energy-balls' || p.name === 'Protein Energy Balls') {
+      return { ...p, name: 'Fit Energy Ball', slug: 'fit-energy-ball' };
+    }
+    if (p.id === 'prod-004' || p.slug === 'chickpea-power-salad' || p.name === 'Chickpea Power Salad') {
+      return { ...p, name: 'Chickpea Protein Bowl', slug: 'chickpea-protein-bowl' };
+    }
+    return p;
+  });
+}
 
 export const INITIAL_SETTINGS: StoreSettings = {
   brand_info: {

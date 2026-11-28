@@ -240,8 +240,8 @@ INSERT INTO products (id, category_id, name, slug, short_description, full_descr
 (
     'a1b2c3d4-0003-4000-8000-000000000003',
     '22222222-2222-2222-2222-222222222222',
-    'Protein Energy Balls',
-    'protein-energy-balls',
+    'Fit Energy Ball',
+    'fit-energy-ball',
     'Almonds, Peanuts, Walnuts, Dates, Honey, Flax Seeds, Chia Seeds, Oats.',
     'Bite-sized nutrient-dense truffles hand-rolled with crushed almonds, golden peanuts, hearty walnuts, sweet dates, raw wildflower honey, nutrient-rich flax seeds, chia seeds, and whole rolled oats. No refined sugar, 100% natural fuel.',
     280.00,
@@ -253,8 +253,8 @@ INSERT INTO products (id, category_id, name, slug, short_description, full_descr
 (
     'a1b2c3d4-0004-4000-8000-000000000004',
     '33333333-3333-3333-3333-333333333333',
-    'Chickpea Power Salad',
-    'chickpea-power-salad',
+    'Chickpea Protein Bowl',
+    'chickpea-protein-bowl',
     'Boiled Chickpeas, Cucumber, Tomato, Onion, Green Chilli, Eggs, Cilantro, Sour Yogurt, Chutney, Chaat Masala, Salt, Pepper, Chilli Flakes.',
     'A zesty, high-protein culinary creation made with organic boiled chickpeas, crunchy cucumbers, vine-ripened tomatoes, red onions, diced boiled eggs, fragrant cilantro, and dressed in artisanal sour yogurt, signature house chutney, chaat masala, and a pinch of chili flakes.',
     320.00,

@@ -116,8 +116,8 @@ export default function Footer() {
             <ul className="space-y-1.5 text-xs text-white/75">
               <li><Link href="/menu/chia-seed-fruit-bowl" className="hover:text-[#A3CF45]">Chia Seed Fruit Bowl</Link></li>
               <li><Link href="/menu/dates-power-muesli-bowl" className="hover:text-[#A3CF45]">Dates Power Muesli Bowl</Link></li>
-              <li><Link href="/menu/protein-energy-balls" className="hover:text-[#A3CF45]">Protein Energy Balls</Link></li>
-              <li><Link href="/menu/chickpea-power-salad" className="hover:text-[#A3CF45]">Chickpea Power Salad</Link></li>
+              <li><Link href="/menu/fit-energy-ball" className="hover:text-[#A3CF45]">Fit Energy Ball</Link></li>
+              <li><Link href="/menu/chickpea-protein-bowl" className="hover:text-[#A3CF45]">Chickpea Protein Bowl</Link></li>
             </ul>
           </div>
 
