@@ -18,16 +18,14 @@ export async function loginAdmin(email: string, password: string): Promise<{ suc
     }
   }
 
-  // 2. Default Administrator Credentials for store managers
-  if (
-    (email === 'admin@fitbowl.com' && password === 'Fitbowl2026!') ||
-    (email === 'admin@fitbowl-uttara.com' && password === 'Fitbowl2026!')
-  ) {
+  // 2. Administrator Credentials for store managers
+  const normalizedEmail = email.trim().toLowerCase();
+  if (normalizedEmail === 'admin@fitbowl.com' && password === '1410834302') {
     if (typeof window !== 'undefined') {
       localStorage.setItem(
         ADMIN_SESSION_KEY,
         JSON.stringify({
-          email,
+          email: 'admin@fitbowl.com',
           role: 'admin',
           name: 'Fitbowl Manager',
           loginTime: new Date().toISOString(),
@@ -37,7 +35,7 @@ export async function loginAdmin(email: string, password: string): Promise<{ suc
     return { success: true };
   }
 
-  return { success: false, error: 'Invalid email or password. Use admin@fitbowl.com / Fitbowl2026!' };
+  return { success: false, error: 'Invalid email or password. Please try again.' };
 }
 
 export function logoutAdmin(): void {

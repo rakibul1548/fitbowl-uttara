@@ -190,6 +190,41 @@ export async function serverUpdateProduct(product: Product): Promise<Product> {
   return product;
 }
 
+export async function serverCreateProduct(
+  input: Omit<Product, 'id' | 'created_at'> & { id?: string }
+): Promise<Product> {
+  const db = await readDb();
+  const baseSlug = (input.slug || input.name || 'item')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  let uniqueSlug = baseSlug || `item-${Date.now()}`;
+  if (db.products.some((p) => p.slug === uniqueSlug)) {
+    uniqueSlug = `${uniqueSlug}-${Date.now().toString().slice(-4)}`;
+  }
+
+  const created: Product = {
+    ...input,
+    id: input.id || `prod-${Date.now()}`,
+    slug: uniqueSlug,
+    created_at: new Date().toISOString(),
+  };
+
+  db.products = [...db.products, created];
+  await writeDb(db);
+  return created;
+}
+
+export async function serverDeleteProduct(productId: string): Promise<boolean> {
+  const db = await readDb();
+  const before = db.products.length;
+  db.products = db.products.filter((p) => p.id !== productId);
+  if (db.products.length === before) return false;
+  await writeDb(db);
+  return true;
+}
+
 export async function serverGetOrders(): Promise<Order[]> {
   const sb = getSupabaseAdmin();
   if (sb) {

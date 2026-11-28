@@ -5,10 +5,14 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import { useLanguage } from '@/context/LanguageContext';
+import { useStoreSettings } from '@/hooks/useStoreSettings';
 import { MapPin, Phone, Mail, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react';
 
 export default function ContactPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const { settings } = useStoreSettings();
+  const info = settings.brand_info;
+  const whatsappNumber = info.whatsapp?.replace(/[^0-9]/g, '') || '8801963957650';
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -54,7 +58,9 @@ export default function ContactPage() {
                     <div>
                       <p className="font-bold">{t.contactPage.locationLabel}</p>
                       <p className="text-xs text-[#4E5A4F] mt-0.5">
-                        {t.contactPage.locationValue}
+                        {lang === 'bn' && info.address === 'Sector 11, Uttara, Dhaka 1230, Bangladesh'
+                          ? t.contactPage.locationValue
+                          : info.address}
                       </p>
                     </div>
                   </div>
@@ -65,7 +71,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <p className="font-bold">{t.contactPage.hotlineLabel}</p>
-                      <p className="text-xs text-[#4E5A4F] mt-0.5">+880 1711-234567</p>
+                      <p className="text-xs text-[#4E5A4F] mt-0.5">{info.phone}</p>
                     </div>
                   </div>
 
@@ -75,7 +81,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <p className="font-bold">{t.contactPage.emailLabel}</p>
-                      <p className="text-xs text-[#4E5A4F] mt-0.5">orders@fitbowl-uttara.com</p>
+                      <p className="text-xs text-[#4E5A4F] mt-0.5">{info.email}</p>
                     </div>
                   </div>
 
@@ -85,14 +91,18 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <p className="font-bold">{t.contactPage.hoursLabel}</p>
-                      <p className="text-xs text-[#4E5A4F] mt-0.5">{t.contactPage.hoursValue}</p>
+                      <p className="text-xs text-[#4E5A4F] mt-0.5">
+                        {lang === 'bn' && info.opening_hours === '8:00 AM – 10:00 PM Daily'
+                          ? t.contactPage.hoursValue
+                          : info.opening_hours}
+                      </p>
                     </div>
                   </div>
                 </div>
 
                 <div className="pt-2">
                   <a
-                    href="https://wa.me/8801711234567?text=Hi%20FITBOWL,%20I%20would%20like%20to%20order"
+                    href={`https://wa.me/${whatsappNumber}?text=Hi%20FITBOWL,%20I%20would%20like%20to%20order`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center space-x-2 py-3 px-6 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-md transition-all active:scale-98"

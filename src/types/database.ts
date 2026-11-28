@@ -25,9 +25,12 @@ export interface Product {
   id: string;
   category_id?: string;
   name: string;
+  name_bn?: string;
   slug: string;
   short_description: string;
+  short_description_bn?: string;
   full_description: string;
+  full_description_bn?: string;
   price: number;
   image_url: string;
   ingredients: string[];

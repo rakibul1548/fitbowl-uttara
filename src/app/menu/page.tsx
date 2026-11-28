@@ -1,36 +1,20 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import ProductCard from '@/components/ui/ProductCard';
-import { Product } from '@/types/database';
-import { getProducts } from '@/lib/supabase/service';
+import { useProducts } from '@/hooks/useProducts';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLocalizedProduct, getLocalizedIngredient } from '@/lib/i18n/translations';
 import { Search, Sparkles } from 'lucide-react';
 
 export default function MenuPage() {
   const { lang, t } = useLanguage();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { products, loading } = useProducts();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await getProducts();
-        setProducts(data);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
 
   const categories = [
     { id: 'all', name: t.menuPage.catAll },

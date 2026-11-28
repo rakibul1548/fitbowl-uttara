@@ -134,17 +134,24 @@ export const INITIAL_PRODUCTS: Product[] = [
 export function normalizeProductNames(products: Product[]): Product[] {
   const chickpeaDefaults = INITIAL_PRODUCTS.find((item) => item.id === 'prod-004');
   return products.map((p) => {
-    if (p.id === 'prod-003' || p.slug === 'protein-energy-balls' || p.name === 'Protein Energy Balls') {
+    if (p.slug === 'protein-energy-balls' || p.name === 'Protein Energy Balls') {
       return { ...p, name: 'Fit Energy Ball', slug: 'fit-energy-ball' };
     }
-    if (p.id === 'prod-004' || p.slug === 'chickpea-power-salad' || p.name === 'Chickpea Power Salad') {
+    if (p.slug === 'chickpea-power-salad' || p.name === 'Chickpea Power Salad') {
       return {
         ...p,
         name: 'Chickpea Protein Bowl',
         slug: 'chickpea-protein-bowl',
         price: p.price === 320 ? 90 : p.price,
-        variants: p.variants?.length ? p.variants : chickpeaDefaults?.variants,
-        add_ons: p.add_ons?.length ? p.add_ons : chickpeaDefaults?.add_ons,
+        variants: p.variants !== undefined ? p.variants : chickpeaDefaults?.variants,
+        add_ons: p.add_ons !== undefined ? p.add_ons : chickpeaDefaults?.add_ons,
+      };
+    }
+    if (p.id === 'prod-004' && p.variants === undefined) {
+      return {
+        ...p,
+        variants: chickpeaDefaults?.variants,
+        add_ons: p.add_ons !== undefined ? p.add_ons : chickpeaDefaults?.add_ons,
       };
     }
     return p;

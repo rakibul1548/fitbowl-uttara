@@ -1,33 +1,23 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Phone, Mail, ChevronRight, MessageCircle, ShieldCheck, Check } from 'lucide-react';
 import { InstagramIcon, FacebookIcon } from '@/components/ui/SocialIcons';
-import { StoreSettings } from '@/types/database';
-import { getStoreSettings } from '@/lib/supabase/service';
+import { useStoreSettings } from '@/hooks/useStoreSettings';
+import { useProducts } from '@/hooks/useProducts';
 import { useLanguage } from '@/context/LanguageContext';
+import { getLocalizedProduct } from '@/lib/i18n/translations';
 
 export default function Footer() {
   const { lang, t } = useLanguage();
-  const [settings, setSettings] = useState<StoreSettings | null>(null);
+  const { settings } = useStoreSettings();
+  const { products } = useProducts();
   const [emailInput, setEmailInput] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await getStoreSettings();
-        setSettings(data);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    load();
-  }, []);
-
-  const info = settings?.brand_info;
+  const info = settings.brand_info;
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,26 +102,38 @@ export default function Footer() {
           <div className="lg:col-span-2 space-y-3">
             <h4 className="font-bold text-xs text-white">{t.footer.ourMenu}</h4>
             <ul className="space-y-1.5 text-xs text-white/75">
-              <li>
-                <Link href="/menu/chia-seed-fruit-bowl" className="hover:text-[#A3CF45]">
-                  {lang === 'bn' ? 'চিয়া সিড ফ্রুট বাউল' : 'Chia Seed Fruit Bowl'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/menu/dates-power-muesli-bowl" className="hover:text-[#A3CF45]">
-                  {lang === 'bn' ? 'ডেটস পাওয়ার মুসলি বাউল' : 'Dates Power Muesli Bowl'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/menu/fit-energy-ball" className="hover:text-[#A3CF45]">
-                  {lang === 'bn' ? 'ফিট এনার্জি বল' : 'Fit Energy Ball'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/menu/chickpea-protein-bowl" className="hover:text-[#A3CF45]">
-                  {lang === 'bn' ? 'চিকপি প্রোটিন বাউল' : 'Chickpea Protein Bowl'}
-                </Link>
-              </li>
+              {products.length > 0 ? (
+                products.slice(0, 6).map((prod) => (
+                  <li key={prod.id}>
+                    <Link href={`/menu/${prod.slug}`} className="hover:text-[#A3CF45]">
+                      {getLocalizedProduct(prod, lang).name}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <>
+                  <li>
+                    <Link href="/menu/chia-seed-fruit-bowl" className="hover:text-[#A3CF45]">
+                      {lang === 'bn' ? 'চিয়া সিড ফ্রুট বাউল' : 'Chia Seed Fruit Bowl'}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/menu/dates-power-muesli-bowl" className="hover:text-[#A3CF45]">
+                      {lang === 'bn' ? 'ডেটস পাওয়ার মুসলি বাউল' : 'Dates Power Muesli Bowl'}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/menu/fit-energy-ball" className="hover:text-[#A3CF45]">
+                      {lang === 'bn' ? 'ফিট এনার্জি বল' : 'Fit Energy Ball'}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/menu/chickpea-protein-bowl" className="hover:text-[#A3CF45]">
+                      {lang === 'bn' ? 'চিকপি প্রোটিন বাউল' : 'Chickpea Protein Bowl'}
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 

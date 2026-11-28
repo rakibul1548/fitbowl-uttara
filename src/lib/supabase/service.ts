@@ -88,6 +88,9 @@ export async function updateProduct(product: Product): Promise<Product> {
         if (index !== -1) products[index] = data.product;
         else products.push(data.product);
         setStored(STORAGE_KEYS.PRODUCTS, products);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('fitbowl-products-updated', { detail: products }));
+        }
         return data.product;
       }
     }
@@ -100,7 +103,57 @@ export async function updateProduct(product: Product): Promise<Product> {
   if (index !== -1) products[index] = product;
   else products.push(product);
   setStored(STORAGE_KEYS.PRODUCTS, products);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('fitbowl-products-updated', { detail: products }));
+  }
   return product;
+}
+
+export async function createProduct(
+  product: Omit<Product, 'id' | 'created_at'>
+): Promise<Product | null> {
+  try {
+    const res = await fetch('/api/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(product),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && data.product) {
+        const products = getStored<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+        const next = [...products, data.product];
+        setStored(STORAGE_KEYS.PRODUCTS, next);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('fitbowl-products-updated', { detail: next }));
+        }
+        return data.product;
+      }
+    }
+  } catch (e) {
+    console.warn('API create product failed:', e);
+  }
+  return null;
+}
+
+export async function deleteProduct(productId: string): Promise<boolean> {
+  try {
+    const res = await fetch(`/api/products?id=${encodeURIComponent(productId)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      const products = getStored<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+      const next = products.filter((p) => p.id !== productId);
+      setStored(STORAGE_KEYS.PRODUCTS, next);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('fitbowl-products-updated', { detail: next }));
+      }
+      return true;
+    }
+  } catch (e) {
+    console.warn('API delete product failed:', e);
+  }
+  return false;
 }
 
 export async function getOrders(): Promise<Order[]> {

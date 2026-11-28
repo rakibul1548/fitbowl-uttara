@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { loginAdmin } from '@/lib/auth/adminAuth';
-import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@fitbowl.com');
-  const [password, setPassword] = useState('Fitbowl2026!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,14 +75,15 @@ export default function AdminLoginPage() {
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-[#6B726C] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@fitbowl.com"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E4EAE1] text-sm focus:outline-none focus:border-[#287A48] bg-[#FFF9EF]/20"
-              />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter admin email"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E4EAE1] text-sm focus:outline-none focus:border-[#287A48] bg-[#FFF9EF]/20"
+                />
             </div>
           </div>
 
@@ -95,21 +96,13 @@ export default function AdminLoginPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
+                placeholder="••••••••••"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E4EAE1] text-sm focus:outline-none focus:border-[#287A48] bg-[#FFF9EF]/20"
               />
             </div>
-          </div>
-
-          {/* Quick Demo Credentials Info */}
-          <div className="p-3 rounded-xl bg-[#F1F5EF] border border-[#287A48]/20 text-[11px] text-[#1E5638] space-y-0.5">
-            <p className="font-bold flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#287A48]" /> Pre-configured Credentials:
-            </p>
-            <p>Email: <span className="font-mono font-bold">admin@fitbowl.com</span></p>
-            <p>Password: <span className="font-mono font-bold">Fitbowl2026!</span></p>
           </div>
 
           <button

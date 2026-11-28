@@ -1,31 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Leaf } from 'lucide-react';
-import { Product } from '@/types/database';
-import { getProducts } from '@/lib/supabase/service';
+import { useProducts } from '@/hooks/useProducts';
 import ProductCard from '@/components/ui/ProductCard';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function MenuSection() {
   const { t } = useLanguage();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { products, loading } = useProducts();
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await getProducts();
-        setProducts(data);
-      } catch (e) {
-        console.error('Error loading menu:', e);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
+  const visibleProducts = products.some((p) => p.is_featured !== false)
+    ? products.filter((p) => p.is_featured !== false)
+    : products;
 
   return (
     <section id="menu" className="py-14 lg:py-18 bg-[#FAF6EC] relative">
@@ -67,7 +55,7 @@ export default function MenuSection() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {products.map((product) => (
+            {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

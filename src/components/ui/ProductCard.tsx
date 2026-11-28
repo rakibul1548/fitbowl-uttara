@@ -20,20 +20,23 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { lang, t } = useLanguage();
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
-    product.variants?.[0] || null
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    product.variants?.[0]?.id || null
   );
-  const [selectedAddOns, setSelectedAddOns] = useState<ProductAddOn[]>([]);
+  const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
   const [added, setAdded] = useState(false);
 
   const localized = getLocalizedProduct(product, lang);
 
+  const selectedVariant =
+    product.variants?.find((v) => v.id === selectedVariantId) || product.variants?.[0] || null;
+  const availableAddOns = (product.add_ons || []).filter((a) => a.is_available !== false);
+  const selectedAddOns = availableAddOns.filter((a) => selectedAddOnIds.includes(a.id));
+
   const toggleAddOn = (addon: ProductAddOn) => {
-    setSelectedAddOns((prev) => {
-      const exists = prev.some((a) => a.id === addon.id);
-      if (exists) return prev.filter((a) => a.id !== addon.id);
-      return [...prev, addon];
-    });
+    setSelectedAddOnIds((prev) =>
+      prev.includes(addon.id) ? prev.filter((id) => id !== addon.id) : [...prev, addon.id]
+    );
   };
 
   const basePrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
@@ -89,7 +92,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <button
                   key={variant.id}
                   type="button"
-                  onClick={() => setSelectedVariant(variant)}
+                  onClick={() => setSelectedVariantId(variant.id)}
                   className={`text-[10px] px-2.5 py-0.5 rounded-full border transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-[#173E26] text-white border-[#173E26] font-bold'
@@ -103,10 +106,10 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        {product.add_ons && product.add_ons.length > 0 && (
+        {availableAddOns.length > 0 && (
           <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-            {product.add_ons.map((addon) => {
-              const isChecked = selectedAddOns.some((a) => a.id === addon.id);
+            {availableAddOns.map((addon) => {
+              const isChecked = selectedAddOnIds.includes(addon.id);
               return (
                 <button
                   key={addon.id}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, use } from 'react';
+import React, { useState, use } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -8,8 +8,8 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import ProductCard from '@/components/ui/ProductCard';
-import { Product, ProductAddOn, ProductVariant } from '@/types/database';
-import { getProductBySlug, getProducts } from '@/lib/supabase/service';
+import { ProductAddOn } from '@/types/database';
+import { useProducts } from '@/hooks/useProducts';
 import { useCart } from '@/context/CartContext';
 import { useLanguage } from '@/context/LanguageContext';
 import {
@@ -33,38 +33,25 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+const SLUG_ALIAS_MAP: Record<string, string> = {
+  'protein-energy-balls': 'fit-energy-ball',
+  'chickpea-power-salad': 'chickpea-protein-bowl',
+};
+
 export default function ProductDetailPage({ params }: Props) {
   const resolvedParams = use(params);
   const router = useRouter();
   const { addToCart } = useCart();
   const { lang, t } = useLanguage();
+  const { products: allProducts, loading } = useProducts();
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
-  const [selectedAddOns, setSelectedAddOns] = useState<ProductAddOn[]>([]);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
   const [addedNotice, setAddedNotice] = useState(false);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const [prod, list] = await Promise.all([
-          getProductBySlug(resolvedParams.slug),
-          getProducts(),
-        ]);
-        setProduct(prod);
-        setSelectedVariant(prod?.variants?.[0] || null);
-        setAllProducts(list);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, [resolvedParams.slug]);
+  const targetSlug = SLUG_ALIAS_MAP[resolvedParams.slug] || resolvedParams.slug;
+  const product = allProducts.find((p) => p.slug === targetSlug) || null;
 
   if (loading) {
     return (
@@ -102,12 +89,15 @@ export default function ProductDetailPage({ params }: Props) {
 
   const localized = getLocalizedProduct(product, lang);
 
+  const selectedVariant =
+    product.variants?.find((v) => v.id === selectedVariantId) || product.variants?.[0] || null;
+  const availableAddOns = (product.add_ons || []).filter((a) => a.is_available !== false);
+  const selectedAddOns = availableAddOns.filter((a) => selectedAddOnIds.includes(a.id));
+
   const toggleAddOn = (addon: ProductAddOn) => {
-    setSelectedAddOns((prev) => {
-      const exists = prev.some((a) => a.id === addon.id);
-      if (exists) return prev.filter((a) => a.id !== addon.id);
-      return [...prev, addon];
-    });
+    setSelectedAddOnIds((prev) =>
+      prev.includes(addon.id) ? prev.filter((id) => id !== addon.id) : [...prev, addon.id]
+    );
   };
 
   const basePrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
@@ -215,7 +205,7 @@ export default function ProductDetailPage({ params }: Props) {
                         <button
                           key={variant.id}
                           type="button"
-                          onClick={() => setSelectedVariant(variant)}
+                          onClick={() => setSelectedVariantId(variant.id)}
                           className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-[#226B3A] text-white border-[#226B3A] shadow-sm'
@@ -252,14 +242,14 @@ export default function ProductDetailPage({ params }: Props) {
                 </div>
               </div>
 
-              {product.add_ons && product.add_ons.length > 0 && (
+              {availableAddOns.length > 0 && (
                 <div className="p-4 rounded-2xl bg-[#FAF6EC] border border-[#E6E2D6] space-y-3">
                   <h3 className="text-xs font-extrabold text-[#173E26] uppercase tracking-wider">
                     {t.productDetail.optionalAddon}
                   </h3>
                   <div className="space-y-2">
-                    {product.add_ons.map((addon) => {
-                      const isChecked = selectedAddOns.some((a) => a.id === addon.id);
+                    {availableAddOns.map((addon) => {
+                      const isChecked = selectedAddOnIds.includes(addon.id);
                       return (
                         <label
                           key={addon.id}

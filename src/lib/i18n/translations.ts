@@ -666,9 +666,59 @@ const AREA_BN_MAP: Record<string, string> = {
   'Airport / Jasimuddin Road': 'এয়ারপোর্ট / জসিমউদ্দিন রোড',
 };
 
+const DEFAULT_EN_PRODUCT_SNAPSHOT: Record<
+  string,
+  { name: string; short_description: string; full_description: string }
+> = {
+  'prod-001': {
+    name: 'Chia Seed Fruit Bowl',
+    short_description: 'Soaked Chia Seeds, Milk, Dates, Nuts, Apple, Banana, Pomegranate.',
+    full_description:
+      'A deliciously creamy and nutrient-dense signature bowl crafted with slowly soaked organic chia seeds folded in chilled fresh milk, layered with soft sweet dates, roasted nuts, sliced crisp apples, ripe bananas, and bursting ruby pomegranate jewels.',
+  },
+  'prod-002': {
+    name: 'Dates Power Muesli Bowl',
+    short_description: 'Rolled Oats, Milk, Dates, Nuts, Apple, Banana, Dried Fruits.',
+    full_description:
+      'Sustained energy in every spoonful. Wholesome rolled oats soaked in refreshing cold milk, blended with caramel-like dates, toasted almond and walnut pieces, juicy apple matchsticks, fresh banana coins, and premium sun-dried fruits.',
+  },
+  'prod-003': {
+    name: 'Fit Energy Ball',
+    short_description: 'Almonds, Peanuts, Walnuts, Dates, Honey, Flax Seeds, Chia Seeds, Oats.',
+    full_description:
+      'Handmade guilt-free protein power truffles. Made strictly with pure ground almonds, roasted peanuts, walnut hearts, Medjool dates, pure wildflower honey, golden flax seeds, whole chia seeds, and fine rolled oats. Box of 4 delicious bites.',
+  },
+  'prod-004': {
+    name: 'Chickpea Protein Bowl',
+    short_description:
+      'Boiled Chickpeas, Cucumber, Tomato, Onion, Green Chilli, Eggs, Cilantro, Sour Yogurt, Chutney, Chaat Masala, Salt, Pepper, Chilli Flakes.',
+    full_description:
+      'A vibrant, savory, high-protein powerhouse bowl available in Mini and Normal portions. Perfectly tender organic chickpeas tossed with diced Persian cucumbers, ripe red tomatoes, red onions, chopped green chillies, farm-fresh boiled eggs, fresh cilantro, seasoned with chaat masala, pepper, and chili flakes, completed with probiotic sour yogurt and house tamarind-mint chutney.',
+  },
+};
+
 export function getLocalizedProduct(product: Product, lang: Language) {
-  if (lang === 'bn' && PRODUCT_BN_MAP[product.id]) {
-    return PRODUCT_BN_MAP[product.id];
+  if (lang === 'bn') {
+    const bnDefault = PRODUCT_BN_MAP[product.id];
+    const enDefault = DEFAULT_EN_PRODUCT_SNAPSHOT[product.id];
+
+    return {
+      name:
+        product.name_bn?.trim() ||
+        (bnDefault && enDefault && product.name === enDefault.name
+          ? bnDefault.name
+          : product.name),
+      short_description:
+        product.short_description_bn?.trim() ||
+        (bnDefault && enDefault && product.short_description === enDefault.short_description
+          ? bnDefault.short_description
+          : product.short_description),
+      full_description:
+        product.full_description_bn?.trim() ||
+        (bnDefault && enDefault && product.full_description === enDefault.full_description
+          ? bnDefault.full_description
+          : product.full_description),
+    };
   }
   return {
     name: product.name,
