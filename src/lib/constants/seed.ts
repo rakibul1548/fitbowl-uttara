@@ -88,8 +88,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     short_description:
       'Boiled Chickpeas, Cucumber, Tomato, Onion, Green Chilli, Eggs, Cilantro, Sour Yogurt, Chutney, Chaat Masala, Salt, Pepper, Chilli Flakes.',
     full_description:
-      'A vibrant, savory, high-protein powerhouse bowl. Perfectly tender organic chickpeas tossed with diced Persian cucumbers, ripe red tomatoes, red onions, chopped green chillies, farm-fresh boiled eggs, fresh cilantro, seasoned with chaat masala, pepper, and chili flakes, completed with probiotic sour yogurt and house tamarind-mint chutney.',
-    price: 320,
+      'A vibrant, savory, high-protein powerhouse bowl available in Mini and Normal portions. Perfectly tender organic chickpeas tossed with diced Persian cucumbers, ripe red tomatoes, red onions, chopped green chillies, farm-fresh boiled eggs, fresh cilantro, seasoned with chaat masala, pepper, and chili flakes, completed with probiotic sour yogurt and house tamarind-mint chutney.',
+    price: 90,
     image_url: '/images/food/chickpea-salad.jpg',
     ingredients: [
       'Boiled Chickpeas',
@@ -108,16 +108,44 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     is_available: true,
     is_featured: true,
+    variants: [
+      {
+        id: 'var-chickpea-mini',
+        name: 'Mini',
+        price: 90,
+      },
+      {
+        id: 'var-chickpea-normal',
+        name: 'Normal',
+        price: 120,
+      },
+    ],
+    add_ons: [
+      {
+        id: 'addon-chicken-01',
+        name: 'Chicken',
+        price: 30,
+        is_available: true,
+      },
+    ],
   },
 ];
 
 export function normalizeProductNames(products: Product[]): Product[] {
+  const chickpeaDefaults = INITIAL_PRODUCTS.find((item) => item.id === 'prod-004');
   return products.map((p) => {
     if (p.id === 'prod-003' || p.slug === 'protein-energy-balls' || p.name === 'Protein Energy Balls') {
       return { ...p, name: 'Fit Energy Ball', slug: 'fit-energy-ball' };
     }
     if (p.id === 'prod-004' || p.slug === 'chickpea-power-salad' || p.name === 'Chickpea Power Salad') {
-      return { ...p, name: 'Chickpea Protein Bowl', slug: 'chickpea-protein-bowl' };
+      return {
+        ...p,
+        name: 'Chickpea Protein Bowl',
+        slug: 'chickpea-protein-bowl',
+        price: p.price === 320 ? 90 : p.price,
+        variants: p.variants?.length ? p.variants : chickpeaDefaults?.variants,
+        add_ons: p.add_ons?.length ? p.add_ons : chickpeaDefaults?.add_ons,
+      };
     }
     return p;
   });

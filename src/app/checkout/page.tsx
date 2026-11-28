@@ -88,6 +88,7 @@ export default function CheckoutPage() {
         notes: data.notes,
         items: items.map((item) => ({
           productId: item.productId,
+          variantId: item.variantId,
           quantity: item.quantity,
           selectedAddOns: item.selectedAddOns,
         })),

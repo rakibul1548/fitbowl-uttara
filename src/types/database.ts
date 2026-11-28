@@ -15,6 +15,12 @@ export interface ProductAddOn {
   is_available: boolean;
 }
 
+export interface ProductVariant {
+  id: string;
+  name: string;
+  price: number;
+}
+
 export interface Product {
   id: string;
   category_id?: string;
@@ -27,6 +33,7 @@ export interface Product {
   ingredients: string[];
   is_available: boolean;
   is_featured: boolean;
+  variants?: ProductVariant[];
   add_ons?: ProductAddOn[];
   created_at?: string;
 }
@@ -46,8 +53,10 @@ export interface CartItemAddOn {
 }
 
 export interface CartItem {
-  id: string; // unique item key including selected add-ons
+  id: string; // unique item key including variant & selected add-ons
   productId: string;
+  variantId?: string;
+  variantName?: string;
   name: string;
   slug: string;
   price: number;

@@ -26,6 +26,7 @@ const orderSchema = z.object({
     .array(
       z.object({
         productId: z.string(),
+        variantId: z.string().optional(),
         quantity: z.number().int().positive(),
         selectedAddOns: z
           .array(
@@ -83,7 +84,11 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      let itemUnitPrice = Number(prod.price);
+      const resolvedVariant = prod.variants?.length
+        ? prod.variants.find((v) => v.id === item.variantId) || prod.variants[0]
+        : null;
+
+      let itemUnitPrice = resolvedVariant ? Number(resolvedVariant.price) : Number(prod.price);
       const verifiedAddOns = [];
 
       if (item.selectedAddOns && item.selectedAddOns.length > 0) {
@@ -105,7 +110,7 @@ export async function POST(req: NextRequest) {
 
       verifiedOrderItems.push({
         product_id: prod.id,
-        product_name: prod.name,
+        product_name: resolvedVariant ? `${prod.name} (${resolvedVariant.name})` : prod.name,
         unit_price: itemUnitPrice,
         quantity: item.quantity,
         add_ons: verifiedAddOns,

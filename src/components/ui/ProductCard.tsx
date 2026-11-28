@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingCart, Check } from 'lucide-react';
-import { Product, ProductAddOn } from '@/types/database';
+import { Product, ProductAddOn, ProductVariant } from '@/types/database';
 import { useCart } from '@/context/CartContext';
 
 interface ProductCardProps {
@@ -13,6 +13,9 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
+    product.variants?.[0] || null
+  );
   const [selectedAddOns, setSelectedAddOns] = useState<ProductAddOn[]>([]);
   const [added, setAdded] = useState(false);
 
@@ -24,11 +27,16 @@ export default function ProductCard({ product }: ProductCardProps) {
     });
   };
 
+  const basePrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
+  const addOnsTotal = selectedAddOns.reduce((sum, a) => sum + Number(a.price), 0);
+  const displayPrice = basePrice + addOnsTotal;
+
   const handleAddToCart = () => {
     addToCart(
       product,
       1,
-      selectedAddOns.map((a) => ({ id: a.id, name: a.name, price: a.price }))
+      selectedAddOns.map((a) => ({ id: a.id, name: a.name, price: a.price })),
+      selectedVariant
     );
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
@@ -63,12 +71,35 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.short_description}
         </p>
 
-        {/* Price Badge */}
+        {/* Live Price */}
         <div className="mt-2 font-heading font-extrabold text-sm text-[#226B3A]">
-          ৳{product.price}
+          ৳{displayPrice}
         </div>
 
-        {/* Optional Add-on Chip if available */}
+        {/* Size / Variant Selector (e.g. Mini ৳90 / Normal ৳120) */}
+        {product.variants && product.variants.length > 0 && (
+          <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+            {product.variants.map((variant) => {
+              const isSelected = selectedVariant?.id === variant.id;
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  onClick={() => setSelectedVariant(variant)}
+                  className={`text-[10px] px-2.5 py-0.5 rounded-full border transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#173E26] text-white border-[#173E26] font-bold'
+                      : 'bg-white text-[#173E26] border-[#C9D2C5] hover:border-[#226B3A]'
+                  }`}
+                >
+                  {variant.name} (৳{variant.price})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Optional Add-on Chip (e.g. + Chicken +৳30, + Peanut Butter +৳50) */}
         {product.add_ons && product.add_ons.length > 0 && (
           <div className="mt-2 flex flex-wrap justify-center gap-1.5">
             {product.add_ons.map((addon) => {
@@ -84,7 +115,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                       : 'bg-[#FAF6EC] text-[#4E5A4F] border-[#E0DCD0] hover:border-[#226B3A]'
                   }`}
                 >
-                  <span>+ {addon.name} (৳{addon.price})</span>
+                  <span>+ {addon.name} (+৳{addon.price})</span>
                   {isChecked && <Check className="w-2.5 h-2.5" />}
                 </button>
               );

@@ -256,8 +256,8 @@ INSERT INTO products (id, category_id, name, slug, short_description, full_descr
     'Chickpea Protein Bowl',
     'chickpea-protein-bowl',
     'Boiled Chickpeas, Cucumber, Tomato, Onion, Green Chilli, Eggs, Cilantro, Sour Yogurt, Chutney, Chaat Masala, Salt, Pepper, Chilli Flakes.',
-    'A zesty, high-protein culinary creation made with organic boiled chickpeas, crunchy cucumbers, vine-ripened tomatoes, red onions, diced boiled eggs, fragrant cilantro, and dressed in artisanal sour yogurt, signature house chutney, chaat masala, and a pinch of chili flakes.',
-    320.00,
+    'A zesty, high-protein culinary creation available in Mini and Normal sizes, made with organic boiled chickpeas, crunchy cucumbers, vine-ripened tomatoes, red onions, diced boiled eggs, fragrant cilantro, and dressed in artisanal sour yogurt, signature house chutney, chaat masala, and a pinch of chili flakes.',
+    90.00,
     '/images/food/chickpea-salad.jpg',
     ARRAY['Boiled Chickpeas', 'Cucumber', 'Tomato', 'Onion', 'Green Chilli', 'Eggs', 'Cilantro', 'Sour Yogurt', 'Chutney', 'Chaat Masala', 'Salt', 'Pepper', 'Chilli Flakes'],
     true,
@@ -268,10 +268,11 @@ ON CONFLICT (slug) DO UPDATE SET
     ingredients = EXCLUDED.ingredients,
     short_description = EXCLUDED.short_description;
 
--- Insert Optional Add-ons for Chia Seed Fruit Bowl and Dates Power Muesli Bowl
+-- Insert Optional Add-ons
 INSERT INTO product_addons (product_id, name, price, is_available) VALUES
 ('a1b2c3d4-0001-4000-8000-000000000001', 'Peanut Butter', 50.00, true),
-('a1b2c3d4-0002-4000-8000-000000000002', 'Peanut Butter', 50.00, true)
+('a1b2c3d4-0002-4000-8000-000000000002', 'Peanut Butter', 50.00, true),
+('a1b2c3d4-0004-4000-8000-000000000004', 'Chicken', 30.00, true)
 ON CONFLICT DO NOTHING;
 
 -- Insert Uttara Delivery Areas

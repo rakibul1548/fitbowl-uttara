@@ -8,7 +8,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import ProductCard from '@/components/ui/ProductCard';
-import { Product, ProductAddOn } from '@/types/database';
+import { Product, ProductAddOn, ProductVariant } from '@/types/database';
 import { getProductBySlug, getProducts } from '@/lib/supabase/service';
 import { useCart } from '@/context/CartContext';
 import { 
@@ -37,6 +37,7 @@ export default function ProductDetailPage({ params }: Props) {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [selectedAddOns, setSelectedAddOns] = useState<ProductAddOn[]>([]);
   const [addedNotice, setAddedNotice] = useState(false);
 
@@ -48,6 +49,7 @@ export default function ProductDetailPage({ params }: Props) {
           getProducts(),
         ]);
         setProduct(prod);
+        setSelectedVariant(prod?.variants?.[0] || null);
         setAllProducts(list);
       } catch (e) {
         console.error(e);
@@ -104,15 +106,17 @@ export default function ProductDetailPage({ params }: Props) {
     });
   };
 
+  const basePrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
   const addOnsTotal = selectedAddOns.reduce((sum, a) => sum + Number(a.price), 0);
-  const unitPrice = Number(product.price) + addOnsTotal;
+  const unitPrice = basePrice + addOnsTotal;
   const totalPrice = unitPrice * quantity;
 
   const handleAddToCart = () => {
     addToCart(
       product,
       quantity,
-      selectedAddOns.map((a) => ({ id: a.id, name: a.name, price: a.price }))
+      selectedAddOns.map((a) => ({ id: a.id, name: a.name, price: a.price })),
+      selectedVariant
     );
     setAddedNotice(true);
     setTimeout(() => setAddedNotice(false), 2000);
@@ -122,7 +126,8 @@ export default function ProductDetailPage({ params }: Props) {
     addToCart(
       product,
       quantity,
-      selectedAddOns.map((a) => ({ id: a.id, name: a.name, price: a.price }))
+      selectedAddOns.map((a) => ({ id: a.id, name: a.name, price: a.price })),
+      selectedVariant
     );
     router.push('/checkout');
   };
@@ -187,7 +192,7 @@ export default function ProductDetailPage({ params }: Props) {
                 </h1>
                 <div className="mt-3 flex items-baseline gap-3">
                   <span className="font-heading font-black text-3xl text-[#287A48]">
-                    ৳{product.price}
+                    ৳{unitPrice}
                   </span>
                   <span className="text-xs text-[#6B726C]">BDT (Bangladeshi Taka)</span>
                 </div>
@@ -197,6 +202,37 @@ export default function ProductDetailPage({ params }: Props) {
               <p className="text-sm sm:text-base text-[#6B726C] leading-relaxed">
                 {product.full_description}
               </p>
+
+              {/* Size / Variant Selector */}
+              {product.variants && product.variants.length > 0 && (
+                <div className="p-4 rounded-2xl bg-[#F1F5EF] border border-[#E4EAE1] space-y-3">
+                  <h3 className="text-xs font-extrabold text-[#303631] uppercase tracking-wider">
+                    Select Size / Variant:
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {product.variants.map((variant) => {
+                      const isSelected = selectedVariant?.id === variant.id;
+                      return (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          onClick={() => setSelectedVariant(variant)}
+                          className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#287A48] text-white border-[#287A48] shadow-sm'
+                              : 'bg-white text-[#303631] border-[#E4EAE1] hover:border-[#287A48]'
+                          }`}
+                        >
+                          <span className="text-sm font-bold">{variant.name}</span>
+                          <span className={`text-sm font-extrabold ${isSelected ? 'text-[#A3CF45]' : 'text-[#287A48]'}`}>
+                            ৳{variant.price}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Ingredients List Badges */}
               <div>

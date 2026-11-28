@@ -1,11 +1,16 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Product, CartItem, CartItemAddOn } from '@/types/database';
+import { Product, ProductVariant, CartItem, CartItemAddOn } from '@/types/database';
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, quantity?: number, selectedAddOns?: CartItemAddOn[]) => void;
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    selectedAddOns?: CartItemAddOn[],
+    selectedVariant?: ProductVariant | null
+  ) => void;
   removeFromCart: (cartItemId: string) => void;
   updateQuantity: (cartItemId: string, quantity: number) => void;
   clearCart: () => void;
@@ -54,17 +59,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addToCart = (
     product: Product,
     quantity: number = 1,
-    selectedAddOns: CartItemAddOn[] = []
+    selectedAddOns: CartItemAddOn[] = [],
+    selectedVariant: ProductVariant | null = null
   ) => {
-    // Generate unique ID based on product id + sorted add-on IDs
+    const resolvedVariant = selectedVariant || product.variants?.[0] || null;
     const addOnsKey = selectedAddOns
       .map((a) => a.id)
       .sort()
       .join('-');
-    const cartItemId = `${product.id}_${addOnsKey || 'none'}`;
+    const variantKey = resolvedVariant?.id || 'default';
+    const cartItemId = `${product.id}_${variantKey}_${addOnsKey || 'none'}`;
 
+    const basePrice = resolvedVariant ? Number(resolvedVariant.price) : Number(product.price);
     const addOnsTotal = selectedAddOns.reduce((sum, a) => sum + Number(a.price), 0);
-    const unitPrice = Number(product.price) + addOnsTotal;
+    const unitPrice = basePrice + addOnsTotal;
+    const displayName = resolvedVariant ? `${product.name} (${resolvedVariant.name})` : product.name;
 
     setItems((prev) => {
       const existing = prev.find((item) => item.id === cartItemId);
@@ -84,7 +93,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         {
           id: cartItemId,
           productId: product.id,
-          name: product.name,
+          variantId: resolvedVariant?.id,
+          variantName: resolvedVariant?.name,
+          name: displayName,
           slug: product.slug,
           price: unitPrice,
           imageUrl: product.image_url,

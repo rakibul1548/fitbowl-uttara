@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Product } from '@/types/database';
+import { Product, ProductVariant, ProductAddOn } from '@/types/database';
 import { getProducts, updateProduct } from '@/lib/supabase/service';
 import { 
   UtensilsCrossed, 
@@ -25,6 +25,8 @@ export default function AdminProductsPage() {
 
   // Form states for modal
   const [editPrice, setEditPrice] = useState<number>(0);
+  const [editVariants, setEditVariants] = useState<ProductVariant[]>([]);
+  const [editAddOns, setEditAddOns] = useState<ProductAddOn[]>([]);
   const [editShortDesc, setEditShortDesc] = useState('');
   const [editFullDesc, setEditFullDesc] = useState('');
   const [editIngredients, setEditIngredients] = useState('');
@@ -49,6 +51,8 @@ export default function AdminProductsPage() {
   const openEditModal = (prod: Product) => {
     setEditingProduct(prod);
     setEditPrice(prod.price);
+    setEditVariants(prod.variants ? prod.variants.map((v) => ({ ...v })) : []);
+    setEditAddOns(prod.add_ons ? prod.add_ons.map((a) => ({ ...a })) : []);
     setEditShortDesc(prod.short_description);
     setEditFullDesc(prod.full_description);
     setEditIngredients(prod.ingredients.join(', '));
@@ -73,7 +77,9 @@ export default function AdminProductsPage() {
 
     const updated: Product = {
       ...editingProduct,
-      price: Number(editPrice),
+      price: editVariants.length > 0 ? Number(editVariants[0].price) : Number(editPrice),
+      variants: editVariants.length > 0 ? editVariants : undefined,
+      add_ons: editAddOns.length > 0 ? editAddOns : undefined,
       short_description: editShortDesc,
       full_description: editFullDesc,
       ingredients: ingredientsList,
@@ -139,7 +145,9 @@ export default function AdminProductsPage() {
                       {prod.name}
                     </h3>
                     <span className="font-heading font-black text-lg text-[#287A48]">
-                      ৳{prod.price}
+                      {prod.variants?.length
+                        ? `৳${prod.variants[0].price}–৳${prod.variants[prod.variants.length - 1].price}`
+                        : `৳${prod.price}`}
                     </span>
                   </div>
 
@@ -244,6 +252,62 @@ export default function AdminProductsPage() {
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E4EAE1] font-bold text-sm text-[#287A48] focus:outline-none focus:border-[#287A48]"
                 />
               </div>
+
+              {editVariants.length > 0 && (
+                <div className="space-y-2 p-3 rounded-xl bg-[#F1F5EF]">
+                  <label className="block font-bold text-[#303631] uppercase tracking-wide">
+                    Size Variants (৳ BDT)
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {editVariants.map((variant, idx) => (
+                      <div key={variant.id}>
+                        <span className="block text-[10px] font-bold text-[#6B726C] mb-1">
+                          {variant.name} Price
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={variant.price}
+                          onChange={(e) => {
+                            const next = [...editVariants];
+                            next[idx] = { ...next[idx], price: Number(e.target.value) };
+                            setEditVariants(next);
+                          }}
+                          className="w-full px-3 py-2 rounded-lg border border-[#E4EAE1] bg-white font-bold text-[#287A48]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {editAddOns.length > 0 && (
+                <div className="space-y-2 p-3 rounded-xl bg-[#FFF9EF]">
+                  <label className="block font-bold text-[#303631] uppercase tracking-wide">
+                    Add-ons (৳ BDT)
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {editAddOns.map((addon, idx) => (
+                      <div key={addon.id}>
+                        <span className="block text-[10px] font-bold text-[#6B726C] mb-1">
+                          + {addon.name}
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={addon.price}
+                          onChange={(e) => {
+                            const next = [...editAddOns];
+                            next[idx] = { ...next[idx], price: Number(e.target.value) };
+                            setEditAddOns(next);
+                          }}
+                          className="w-full px-3 py-2 rounded-lg border border-[#E4EAE1] bg-white font-bold text-[#287A48]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="block font-bold text-[#303631] uppercase tracking-wide mb-1">
