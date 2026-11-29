@@ -49,7 +49,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     short_description: 'Rolled Oats, Milk, Dates, Nuts, Apple, Banana, Dried Fruits.',
     full_description:
       'Sustained energy in every spoonful. Wholesome rolled oats soaked in refreshing cold milk, blended with caramel-like dates, toasted almond and walnut pieces, juicy apple matchsticks, fresh banana coins, and premium sun-dried fruits.',
-    price: 350,
+    price: 199,
     image_url: '/images/food/dates-muesli-bowl.jpg',
     ingredients: [
       'Rolled Oats',
@@ -62,6 +62,18 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     is_available: true,
     is_featured: true,
+    variants: [
+      {
+        id: 'var-muesli-mini',
+        name: 'Mini',
+        price: 199,
+      },
+      {
+        id: 'var-muesli-normal',
+        name: 'Normal',
+        price: 249,
+      },
+    ],
     add_ons: [
       {
         id: 'addon-pb-02',
