@@ -15,8 +15,8 @@ export default function Home() {
       <main className="flex-1">
         <HeroSection />
         <MenuSection />
-        <AboutSection />
         <BenefitsSection />
+        <AboutSection />
         <CtaBannerSection />
         <ReviewsAndSocialSection />
       </main>
