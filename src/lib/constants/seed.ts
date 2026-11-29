@@ -8,7 +8,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     short_description: 'Soaked Chia Seeds, Milk, Dates, Nuts, Apple, Banana, Pomegranate.',
     full_description:
       'A deliciously creamy and nutrient-dense signature bowl crafted with slowly soaked organic chia seeds folded in chilled fresh milk, layered with soft sweet dates, roasted nuts, sliced crisp apples, ripe bananas, and bursting ruby pomegranate jewels.',
-    price: 200,
+    price: 199,
     image_url: '/images/food/chia-seed-bowl.jpg',
     ingredients: [
       'Soaked Chia Seeds',
@@ -21,6 +21,18 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     is_available: true,
     is_featured: true,
+    variants: [
+      {
+        id: 'var-chia-mini',
+        name: 'Mini',
+        price: 199,
+      },
+      {
+        id: 'var-chia-normal',
+        name: 'Normal',
+        price: 249,
+      },
+    ],
     add_ons: [
       {
         id: 'addon-pb-01',
