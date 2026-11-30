@@ -13,13 +13,18 @@ import {
   getLocalizedAddOnName,
   getLocalizedAreaName,
 } from '@/lib/i18n/translations';
-import { CheckCircle, Clock, MessageCircle, Printer } from 'lucide-react';
+import { CheckCircle, Clock, MessageCircle, Printer, Star, Send } from 'lucide-react';
+import { createReview } from '@/lib/supabase/service';
 
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderNumberParam = searchParams.get('orderId');
   const { lang, t } = useLanguage();
   const [order, setOrder] = useState<Order | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSending, setReviewSending] = useState(false);
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
   useEffect(() => {
     try {
@@ -52,6 +57,24 @@ function OrderSuccessContent() {
   const whatsappMessage = encodeURIComponent(
     `Hello FITBOWL Uttara! I just placed order #${displayOrderNumber}. Looking forward to my fresh wholesome meal!`
   );
+
+  const handleOrderReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewComment.trim()) return;
+    setReviewSending(true);
+    try {
+      await createReview({
+        author_name: order?.customer_name || (lang === 'bn' ? 'ফিটবাউল কাস্টমার' : 'FITBOWL Customer'),
+        location: order?.delivery_area || 'Uttara, Dhaka',
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      });
+      setReviewSubmitted(true);
+      setReviewComment('');
+    } finally {
+      setReviewSending(false);
+    }
+  };
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -187,6 +210,74 @@ function OrderSuccessContent() {
           </button>
         </div>
 
+      </div>
+
+      <div className="mt-8 bg-white rounded-3xl p-6 sm:p-8 border border-[#E6E2D6] shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-heading font-bold text-base text-[#173E26]">
+              {lang === 'bn' ? 'আপনার অর্ডার অভিজ্ঞতা কেমন ছিল?' : 'How was your ordering experience?'}
+            </h3>
+            <p className="text-xs text-[#4E5A4F] mt-0.5">
+              {lang === 'bn'
+                ? 'আপনার মতামত সরাসরি আমাদের হোমপেজের রিভিউ সেকশনে দেখানো হবে।'
+                : 'Your real review will appear on our homepage customer reviews section.'}
+            </p>
+          </div>
+          {!reviewSubmitted && (
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setReviewRating(s)}
+                  className="cursor-pointer p-0.5"
+                  aria-label={`${s} star`}
+                >
+                  <Star
+                    className={`w-5 h-5 ${
+                      s <= reviewRating ? 'fill-[#EAA639] text-[#EAA639]' : 'text-gray-300'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {reviewSubmitted ? (
+          <div className="p-3.5 rounded-2xl bg-[#E5F0DC] text-[#173E26] text-xs font-semibold flex items-center gap-2">
+            <CheckCircle className="w-4 h-4 text-[#226B3A] shrink-0" />
+            <span>
+              {lang === 'bn'
+                ? 'ধন্যবাদ! আপনার রিভিউটি সফলভাবে যুক্ত হয়েছে।'
+                : 'Thank you! Your real customer review is now live on our site.'}
+            </span>
+          </div>
+        ) : (
+          <form onSubmit={handleOrderReview} className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              required
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+              placeholder={
+                lang === 'bn'
+                  ? 'খাবার বা অর্ডার সম্পর্কে আপনার মতামত লিখুন...'
+                  : 'Write a quick review about your bowl or experience...'
+              }
+              className="flex-1 px-4 py-2.5 rounded-xl border border-[#E6E2D6] text-xs focus:outline-none focus:border-[#226B3A]"
+            />
+            <button
+              type="submit"
+              disabled={reviewSending}
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#226B3A] hover:bg-[#19542D] text-white text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{reviewSending ? (lang === 'bn' ? 'পাঠানো হচ্ছে...' : 'Submitting...') : (lang === 'bn' ? 'রিভিউ দিন' : 'Submit Review')}</span>
+            </button>
+          </form>
+        )}
       </div>
 
       <div className="mt-8 text-center space-x-4">

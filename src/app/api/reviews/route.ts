@@ -3,6 +3,7 @@ import {
   serverGetReviews,
   serverCreateReview,
   serverToggleReview,
+  serverDeleteReview,
 } from '@/lib/server/store';
 
 export const dynamic = 'force-dynamic';
@@ -23,13 +24,23 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const authorName = String(body.author_name || '').trim();
+    const comment = String(body.comment || '').trim();
+    if (!authorName || !comment) {
+      return NextResponse.json(
+        { error: 'Customer name and review comment are required.' },
+        { status: 400 }
+      );
+    }
+
     const review = await serverCreateReview({
-      author_name: String(body.author_name || '').trim(),
+      author_name: authorName,
       location: String(body.location || 'Uttara, Dhaka').trim(),
-      rating: Number(body.rating || 5),
-      comment: String(body.comment || '').trim(),
+      rating: Math.min(5, Math.max(1, Number(body.rating || 5))),
+      comment,
+      is_approved: body.is_approved === false ? false : true,
     });
-    return NextResponse.json({ success: true, review });
+    return NextResponse.json({ success: true, review }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to submit review' }, { status: 400 });
   }
@@ -42,5 +53,22 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update review' }, { status: 400 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ error: 'Missing review id' }, { status: 400 });
+    }
+    const deleted = await serverDeleteReview(id);
+    if (!deleted) {
+      return NextResponse.json({ error: 'Review not found' }, { status: 404 });
+    }
+    return NextResponse.json({ success: true });
+  } catch (err: any) {
+    return NextResponse.json({ error: 'Failed to delete review' }, { status: 400 });
   }
 }

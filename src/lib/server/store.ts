@@ -389,12 +389,17 @@ export async function serverGetReviews(onlyApproved = true): Promise<Review[]> {
   return onlyApproved ? db.reviews.filter((r) => r.is_approved) : db.reviews;
 }
 
-export async function serverCreateReview(review: Omit<Review, 'id' | 'created_at' | 'is_approved'>): Promise<Review> {
+export async function serverCreateReview(
+  review: Omit<Review, 'id' | 'created_at' | 'is_approved'> & { is_approved?: boolean }
+): Promise<Review> {
   const db = await readDb();
   const newReview: Review = {
-    ...review,
+    author_name: review.author_name,
+    location: review.location,
+    rating: Math.min(5, Math.max(1, Number(review.rating) || 5)),
+    comment: review.comment,
     id: `rev-${Date.now()}`,
-    is_approved: false,
+    is_approved: review.is_approved ?? true,
     created_at: new Date().toISOString(),
   };
   db.reviews = [newReview, ...db.reviews];
@@ -407,6 +412,15 @@ export async function serverToggleReview(reviewId: string, isApproved: boolean):
   db.reviews = db.reviews.map((r) =>
     r.id === reviewId ? { ...r, is_approved: isApproved } : r
   );
+  await writeDb(db);
+  return true;
+}
+
+export async function serverDeleteReview(reviewId: string): Promise<boolean> {
+  const db = await readDb();
+  const before = db.reviews.length;
+  db.reviews = db.reviews.filter((r) => r.id !== reviewId);
+  if (db.reviews.length === before) return false;
   await writeDb(db);
   return true;
 }

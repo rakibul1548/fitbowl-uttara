@@ -274,6 +274,35 @@ export async function getAllReviewsForAdmin(): Promise<Review[]> {
   return getStored<Review[]>(STORAGE_KEYS.REVIEWS, []);
 }
 
+export async function createReview(input: {
+  author_name: string;
+  location: string;
+  rating: number;
+  comment: string;
+}): Promise<Review | null> {
+  try {
+    const res = await fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && data.review) {
+        const existing = getStored<Review[]>(STORAGE_KEYS.REVIEWS, []);
+        setStored(STORAGE_KEYS.REVIEWS, [data.review, ...existing]);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('fitbowl-reviews-updated', { detail: data.review }));
+        }
+        return data.review;
+      }
+    }
+  } catch (e) {
+    console.warn('API create review failed:', e);
+  }
+  return null;
+}
+
 export async function toggleReviewApproval(reviewId: string, approved: boolean): Promise<boolean> {
   try {
     await fetch('/api/reviews', {
@@ -288,7 +317,32 @@ export async function toggleReviewApproval(reviewId: string, approved: boolean):
   const reviews = getStored<Review[]>(STORAGE_KEYS.REVIEWS, []);
   const updated = reviews.map((r) => (r.id === reviewId ? { ...r, is_approved: approved } : r));
   setStored(STORAGE_KEYS.REVIEWS, updated);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('fitbowl-reviews-updated'));
+  }
   return true;
+}
+
+export async function deleteReview(reviewId: string): Promise<boolean> {
+  let ok = false;
+  try {
+    const res = await fetch(`/api/reviews?id=${encodeURIComponent(reviewId)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) ok = true;
+  } catch (e) {
+    console.warn('API delete review failed:', e);
+  }
+
+  const reviews = getStored<Review[]>(STORAGE_KEYS.REVIEWS, []);
+  setStored(
+    STORAGE_KEYS.REVIEWS,
+    reviews.filter((r) => r.id !== reviewId)
+  );
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('fitbowl-reviews-updated'));
+  }
+  return ok;
 }
 
 export async function getStoreSettings(): Promise<StoreSettings> {

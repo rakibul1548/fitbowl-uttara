@@ -6,7 +6,8 @@ import AboutSection from '@/components/home/AboutSection';
 import BenefitsSection from '@/components/home/BenefitsSection';
 import MenuSection from '@/components/home/MenuSection';
 import CtaBannerSection from '@/components/home/CtaBannerSection';
-import ReviewsAndSocialSection from '@/components/home/ReviewsAndSocialSection';
+import SocialGallerySection from '@/components/home/SocialGallerySection';
+import ReviewsSection from '@/components/home/ReviewsSection';
 
 export default function Home() {
   return (
@@ -18,7 +19,8 @@ export default function Home() {
         <BenefitsSection />
         <AboutSection />
         <CtaBannerSection />
-        <ReviewsAndSocialSection />
+        <SocialGallerySection />
+        <ReviewsSection />
       </main>
       <Footer />
       <CartDrawer />
