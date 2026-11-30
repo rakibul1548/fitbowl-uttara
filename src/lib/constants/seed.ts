@@ -90,7 +90,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     short_description: 'Almonds, Peanuts, Walnuts, Dates, Honey, Flax Seeds, Chia Seeds, Oats.',
     full_description:
       'Handmade guilt-free protein power truffles. Made strictly with pure ground almonds, roasted peanuts, walnut hearts, Medjool dates, pure wildflower honey, golden flax seeds, whole chia seeds, and fine rolled oats. Box of 4 delicious bites.',
-    price: 280,
+    price: 60,
     image_url: '/images/food/protein-balls.jpg',
     ingredients: [
       'Almonds',
