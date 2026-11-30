@@ -126,7 +126,7 @@ async function writeDb(db: FitbowlDatabase): Promise<void> {
         allowOverwrite: true,
         addRandomSuffix: false,
         contentType: 'application/json',
-        cacheControlMaxAge: 60,
+        cacheControlMaxAge: 0,
       });
     } catch (err) {
       console.error('Vercel Blob write error:', err);
@@ -398,13 +398,42 @@ export async function serverCreateReview(
     location: review.location,
     rating: Math.min(5, Math.max(1, Number(review.rating) || 5)),
     comment: review.comment,
-    id: `rev-${Date.now()}`,
+    id: `rev-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
     is_approved: review.is_approved ?? true,
     created_at: new Date().toISOString(),
   };
   db.reviews = [newReview, ...db.reviews];
   await writeDb(db);
   return newReview;
+}
+
+export async function serverCreateReviewsBatch(
+  items: Array<Omit<Review, 'id' | 'created_at' | 'is_approved'> & { id?: string; created_at?: string; is_approved?: boolean }>
+): Promise<Review[]> {
+  const db = await readDb();
+  const existingKeys = new Set(db.reviews.map((r) => `${r.author_name.toLowerCase()}::${r.comment.toLowerCase()}`));
+  const additions: Review[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const key = `${item.author_name.trim().toLowerCase()}::${item.comment.trim().toLowerCase()}`;
+    if (!existingKeys.has(key)) {
+      existingKeys.add(key);
+      additions.push({
+        id: item.id || `rev-${Date.now()}-${i}-${Math.floor(100 + Math.random() * 900)}`,
+        author_name: item.author_name.trim(),
+        location: (item.location || 'Uttara, Dhaka').trim(),
+        rating: Math.min(5, Math.max(1, Number(item.rating) || 5)),
+        comment: item.comment.trim(),
+        is_approved: item.is_approved ?? true,
+        created_at: item.created_at || new Date(Date.now() - i * 86400000).toISOString(),
+      });
+    }
+  }
+  if (additions.length > 0) {
+    db.reviews = [...additions, ...db.reviews];
+    await writeDb(db);
+  }
+  return db.reviews;
 }
 
 export async function serverToggleReview(reviewId: string, isApproved: boolean): Promise<boolean> {

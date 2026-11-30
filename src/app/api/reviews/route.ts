@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   serverGetReviews,
   serverCreateReview,
+  serverCreateReviewsBatch,
   serverToggleReview,
   serverDeleteReview,
 } from '@/lib/server/store';
@@ -24,6 +25,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    if (Array.isArray(body.reviews)) {
+      const valid = body.reviews.filter(
+        (r: any) => String(r?.author_name || '').trim() && String(r?.comment || '').trim()
+      );
+      const reviews = await serverCreateReviewsBatch(valid);
+      return NextResponse.json({ success: true, reviews }, { status: 201 });
+    }
+
     const authorName = String(body.author_name || '').trim();
     const comment = String(body.comment || '').trim();
     if (!authorName || !comment) {
