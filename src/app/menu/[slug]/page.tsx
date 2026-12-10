@@ -184,6 +184,11 @@ export default function ProductDetailPage({ params }: Props) {
                 <div className="mt-3 flex items-baseline gap-3">
                   <span className="font-heading font-black text-3xl text-[#226B3A]">
                     ৳{unitPrice}
+                    {(product.id === 'prod-003' || product.slug === 'fit-energy-ball') && (
+                      <span className="text-base font-bold text-[#4E5A4F] ml-1.5">
+                        / {lang === 'bn' ? 'প্রতি পিস' : 'per pcs'}
+                      </span>
+                    )}
                   </span>
                   <span className="text-xs text-[#4E5A4F]">{t.productDetail.currencyLabel}</span>
                 </div>

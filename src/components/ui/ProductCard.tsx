@@ -82,6 +82,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         <div className="mt-2 font-heading font-extrabold text-sm text-[#226B3A]">
           ৳{displayPrice}
+          {(product.id === 'prod-003' || product.slug === 'fit-energy-ball') && (
+            <span className="text-[11px] font-semibold text-[#5C665D] ml-1">
+              / {lang === 'bn' ? 'পিস' : 'pcs'}
+            </span>
+          )}
         </div>
 
         {product.variants && product.variants.length > 0 && (

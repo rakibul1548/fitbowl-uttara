@@ -605,7 +605,7 @@ const PRODUCT_BN_MAP: Record<
     name: 'ফিট এনার্জি বল',
     short_description: 'কাঠবাদাম, চিনাবাদাম, আখরোট, খেজুর, মধু, তিসি, চিয়া সিড ও ওটস।',
     full_description:
-      'হাতে তৈরি চিনিমুক্ত প্রোটিন এনার্জি বল। খাঁটি কাঠবাদাম, চিনাবাদাম, আখরোট, খেজুর, প্রাকৃতিক মধু, তিসি বীজ, চিয়া সিড এবং রোল্ড ওটস দিয়ে তৈরি (প্রতি বক্সে ৪ পিস)। ওয়ার্কআউট বা বিকেলের নাস্তায় ১০০% প্রাকৃতিক জ্বালানি।',
+      'হাতে তৈরি চিনিমুক্ত প্রোটিন এনার্জি বল। খাঁটি কাঠবাদাম, চিনাবাদাম, আখরোট, খেজুর, প্রাকৃতিক মধু, তিসি বীজ, চিয়া সিড এবং রোল্ড ওটস দিয়ে তৈরি (প্রতি পিস ৬০ টাকা)। ওয়ার্কআউট বা বিকেলের নাস্তায় ১০০% প্রাকৃতিক জ্বালানি।',
   },
   'prod-004': {
     name: 'চিকপি প্রোটিন বাউল',
@@ -686,7 +686,7 @@ const DEFAULT_EN_PRODUCT_SNAPSHOT: Record<
     name: 'Fit Energy Ball',
     short_description: 'Almonds, Peanuts, Walnuts, Dates, Honey, Flax Seeds, Chia Seeds, Oats.',
     full_description:
-      'Handmade guilt-free protein power truffles. Made strictly with pure ground almonds, roasted peanuts, walnut hearts, Medjool dates, pure wildflower honey, golden flax seeds, whole chia seeds, and fine rolled oats. Box of 4 delicious bites.',
+      'Handmade guilt-free protein power truffles. Made strictly with pure ground almonds, roasted peanuts, walnut hearts, Medjool dates, pure wildflower honey, golden flax seeds, whole chia seeds, and fine rolled oats. Priced at ৳60 per piece.',
   },
   'prod-004': {
     name: 'Chickpea Protein Bowl',

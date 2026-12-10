@@ -89,7 +89,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     slug: 'fit-energy-ball',
     short_description: 'Almonds, Peanuts, Walnuts, Dates, Honey, Flax Seeds, Chia Seeds, Oats.',
     full_description:
-      'Handmade guilt-free protein power truffles. Made strictly with pure ground almonds, roasted peanuts, walnut hearts, Medjool dates, pure wildflower honey, golden flax seeds, whole chia seeds, and fine rolled oats. Box of 4 delicious bites.',
+      'Handmade guilt-free protein power truffles. Made strictly with pure ground almonds, roasted peanuts, walnut hearts, Medjool dates, pure wildflower honey, golden flax seeds, whole chia seeds, and fine rolled oats. Priced at ৳60 per piece.',
     price: 60,
     image_url: '/images/food/protein-balls.jpg',
     ingredients: [
